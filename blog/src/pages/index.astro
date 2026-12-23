@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import PostCard from '../components/PostCard.astro';
+import site from '../data/site.json';
+import { formatDate, getNotes, getPosts, getTags, tagUrl } from '../lib';
+const posts = await getPosts();
+const tags = await getTags();
+const note = (await getNotes())[0];
+---
+<Base alternate="/en-us/">
+  <Hero />
+  <div class="wrap home">
+    <section>
+      <div class="section-head"><h2>最近写的</h2><a class="px" href="/posts/">全部 {posts.length} 篇</a></div>
+      <div class="cards">{posts.slice(0, 6).map((post) => <PostCard post={post} />)}</div>
+    </section>
+    <aside>
+      <div class="section-head"><h2>在别处</h2></div>
+      <ul class="links box">
+        {site.links.map((l) => <li><a class="px-m" href={l.url} rel="me">{l.name}</a></li>)}
+      </ul>
+      {note && <>
+        <div class="section-head"><h2>碎碎念</h2><a class="px" href="/notes/">更多</a></div>
+        <div class="box note"><p>{note.body?.trim().slice(0, 120)}</p><time class="px sub">{formatDate(note.data.date)}</time></div>
+      </>}
+      <div class="section-head"><h2>标签</h2></div>
+      <ul class="chips">{tags.map(([t, n]) => <li><a class="chip" href={tagUrl(t)}>#{t} {n}</a></li>)}</ul>
+      <a class="plan box" href="/posts/2026planning/"><img src="/images/moon-girl.webp" width="180" height="180" alt="" loading="lazy" /><span class="px-m">2026 年计划</span></a>
+    </aside>
+  </div>
+</Base>
+<style>
+  .home { display: grid; grid-template-columns: minmax(0, 1fr) 264px; gap: 0 42px; align-items: start; }
+  .links { list-style: none; margin-block: 3px 0; padding: 9px 18px; }
+  .links a { display: block; padding: 6px 0; text-decoration: none; }
+  .note { padding: 15px 18px; } .note p { margin: 0 0 6px; }
+  .plan { display: block; margin-top: 45px; padding: 15px; text-align: center; color: var(--ink); text-decoration: none; }
+  .plan:hover { background: var(--pink-bg); }
+  .plan img { display: block; margin: 0 auto; }
+  @media (max-width: 860px) { .home { grid-template-columns: minmax(0, 1fr); } .links { display: grid; grid-template-columns: 1fr 1fr; } }
+</style>

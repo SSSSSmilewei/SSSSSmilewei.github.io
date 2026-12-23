@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>圍笑 Smilewei</title>
+<meta name="description" content="永持希望，保持圍笑。Always Hopeful and keep your Smilewei.">
+<link rel="canonical" href="https://shanmoew-denied.win/">
+<meta property="og:title" content="圍笑 Smilewei">
+<meta property="og:description" content="永持希望，保持圍笑。">
+<meta property="og:image" content="https://blog.shanmoew-denied.win/images/og.png">
+<link rel="icon" href="favicon.png">
+<style>
+  @font-face { font-family: 'Mizu Pixel'; src: url(mizu-pixel.woff2) format('woff2'); font-display: swap; }
+  :root { color-scheme: light dark; --sky: #ceeaff url(flowertile.png); --paper: #fff; --line: #215697; --shadow: #6eaad6; --ink: #17365e; --sub: #45658c; --pink: #ffd9f0; --wave: url(wave.png); --sea: #6eaad6; }
+  @media (prefers-color-scheme: dark) {
+    :root { --sky: #0f2342; --paper: #17315a; --line: #8cc4f0; --shadow: #2c5a8f; --ink: #e3f1ff; --sub: #a9c6e4; --pink: #55305f; --wave: url(wave-night.png); --sea: #2c5a8f; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; background: var(--sky); color: var(--ink); font: 24px/1.5 'Mizu Pixel', 'PingFang SC', 'Microsoft YaHei', monospace; -webkit-font-smoothing: none; image-rendering: pixelated; }
+  main { width: min(720px, 100% - 42px); margin: auto; padding: 48px 0; }
+  .me { display: flex; align-items: center; gap: 30px; }
+  .me img { width: 144px; height: 144px; }
+  h1 { margin: 0; font-size: 48px; font-weight: 400; line-height: 1.2; }
+  h1 small { display: block; font-size: 24px; color: var(--sub); }
+  .box, .me img { background: var(--paper); box-shadow: 0 -3px var(--line), 0 3px var(--line), -3px 0 var(--line), 3px 0 var(--line), 0 9px var(--shadow); }
+  .slogan { margin: 36px 0; }
+  .slogan p { margin: 0; }
+  .slogan p + p { font-size: 12px; line-height: 2; color: var(--sub); }
+  a { color: var(--ink); text-decoration: none; }
+  a:hover { background: var(--pink); }
+  a:focus-visible { outline: 3px dashed var(--line); outline-offset: 6px; }
+  .blog { display: inline-block; padding: 12px 24px; }
+  ul { display: flex; flex-wrap: wrap; gap: 6px 24px; margin: 39px 0 0; padding: 0; list-style: none; }
+  li a { text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: var(--shadow); text-underline-offset: 6px; }
+  .sea { position: relative; height: 72px; background: var(--sea); }
+  .sea::before { content: ''; position: absolute; inset: -12px 0 auto; height: 24px; background: var(--wave) 0 0 / 96px 24px; animation: drift 6s steps(32) infinite; }
+  .sea img { position: absolute; right: max(0px, 50% - 540px); bottom: 36px; width: 192px; height: 120px; }
+  @keyframes drift { to { background-position-x: 96px; } }
+  @media (min-resolution: 1.9dppx) { .slogan p + p { font-size: 18px; } }
+  @media (min-resolution: 2.9dppx) { .slogan p + p { font-size: 16px; } }
+  @media (max-width: 560px) { main { padding-bottom: 120px; } .me { gap: 21px; } .me img { width: 72px; height: 72px; } h1 { font-size: 36px; } }
+  @media (prefers-reduced-motion: reduce) { .sea::before { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header class="me">
+    <img src="avatar-pixel.png" alt="围笑的像素头像：戴眼镜的猫耳少女">
+    <h1>圍笑<small>Smilewei / 山貓貓</small></h1>
+  </header>
+  <div class="slogan">
+    <p>永持希望，保持圍笑。</p>
+    <p lang="en">Always Hopeful and keep your Smilewei.</p>
+    <p lang="eo">Ĉiam Esperplena kaj konservu vian Ridetowein.</p>
+  </div>
+  <a class="blog box" href="https://blog.shanmoew-denied.win/">去博客 →</a>
+  <ul>
+    <li><a rel="me" href="https://github.com/SSSSSmilewei">GitHub</a></li>
+    <li><a rel="me" href="https://space.bilibili.com/101670276">Bilibili</a></li>
+    <li><a rel="me" href="https://twitter.com/smilewei114514">Twitter</a></li>
+    <li><a rel="me" href="https://t.me/smilewei114514">Telegram</a></li>
+    <li><a rel="me" href="https://bsky.app/profile/smilewei114514.bsky.social">Bluesky</a></li>
+    <li><a rel="me" href="https://discord.gg/HS6VHGC6">Discord</a></li>
+    <li><a rel="me" href="mailto:sssssmilewei@gmail.com">Email</a></li>
+  </ul>
+</main>
+<div class="sea"><img src="pier.png" alt=""></div>
+</body>
+</html>

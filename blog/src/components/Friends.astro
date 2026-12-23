@@ -1,0 +1,25 @@
+---
+import data from '../data/friends.json';
+import Base from '../layouts/Base.astro';
+const { en = false } = Astro.props;
+const badge = new URL('/images/badge.png', Astro.site).href;
+const code = `<a href="${Astro.site}"><img src="${badge}" width="88" height="31" alt="圍笑就是山貓貓"></a>`;
+---
+<Base title={en ? 'My friends' : '友链'} description={en ? 'These are my friends!' : '是浮莲子好朋友们！！'} lang={en ? 'en' : 'zh'} alternate={en ? '/posts/friends/' : '/en-us/posts/friends/'}>
+  <div class="wrap">
+    <div class="section-head"><h1>{en ? 'My friends' : '浮莲子们'} <span class="sub">Miaj amikoj</span></h1></div>
+    <p>{en ? 'These are my friends!' : '是浮莲子好朋友们！！'}</p>
+    <ul class="friends">{data.friends.map((f) => <li class="card box"><h2><a href={f.url}>{f.name}</a></h2><p>{f.motto}</p><span class="px sub">{new URL(f.url).host}</span></li>)}</ul>
+    <div class="section-head"><h2>{en ? 'Link to me' : '交换友链'}</h2></div>
+    <div class="box swap">
+      <p>{en ? <>If you'd like to be added, please <a href="/en-us/posts/contact/">contact me</a>. Thank you for your attention and support!</> : <>若需添加友链，可通过<a href="/posts/contact/">联系方式</a>找我，感谢您的关注与陪伴！</>}</p>
+      <p lang="eo">Se vi bezonas aldoni amikan ligilon, vi povas kontakti min. Dankon pro via atento kaj kompanio!</p>
+      <p class="row"><img class="pixelated" src="/images/badge.png" width="176" height="62" alt="圍笑就是山貓貓 88×31" /><code>{code}</code></p>
+    </div>
+  </div>
+</Base>
+<style>
+  .friends { list-style: none; padding: 0; margin: 24px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 27px; }
+  .swap { padding: 18px 24px; } .swap p { margin: 0 0 12px; }
+  .row { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; } .row code { flex: 1 1 280px; padding: 12px; background: var(--well); font: 13px/1.6 var(--mono); user-select: all; }
+</style>

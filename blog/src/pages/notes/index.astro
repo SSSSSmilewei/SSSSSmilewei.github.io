@@ -1,0 +1,11 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { formatDate, getNotes } from '../../lib';
+const notes = await Promise.all((await getNotes()).map(async (n) => ({ id: n.id, date: n.data.date, Content: (await render(n)).Content })));
+---
+<Base title="碎碎念" description="没那么长的话" noindex={!notes.length}><div class="wrap narrow">
+  <div class="section-head"><h1>碎碎念</h1></div>
+  {!notes.length && <p>还没有写过，等第一条。</p>}
+  <div class="cards">{notes.map(({ id, date, Content }) => <article class="card box" id={id}><div class="prose"><Content /></div><time class="px sub" datetime={date.toISOString()}>{formatDate(date)}</time></article>)}</div></div></Base>
+<style>.narrow { max-width: 720px; }</style>

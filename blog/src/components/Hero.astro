@@ -1,0 +1,64 @@
+---
+import site from '../data/site.json';
+import Icon from './Icon.astro';
+const { en = false } = Astro.props;
+const first = en ? 'Hi, you can call me Smilewei or Shanmeow!' : site.intro[0];
+const lines = [
+  ...(en ? [first, site.intro[1], 'Here is a paradise for those who are recovering from mental illness. Thank you for your visit.'] : site.intro).map((t) => ({ t })),
+  ...site.song.map((s) => ({ t: s.ja, sub: en ? '' : s.zh, ja: true })),
+];
+---
+<section class="hero" data-lang={en ? 'en' : 'zh'}>
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="wrap title">
+    <h1><span>{en ? 'Saluton!' : 'Saluton!'}</span><span>Mi estas Smilewei</span></h1>
+  </div>
+  <div class="wrap">
+    <div class="talk box">
+      <img class="pixelated" src="/images/avatar-pixel.png" width="144" height="144" alt={en ? 'Pixel portrait of Smilewei' : '围笑的像素头像：戴眼镜的猫耳少女'} />
+      <div class="say">
+        <p class="px-m" id="line" aria-live="polite">{first}</p>
+        <p class="sub" id="line-sub"></p>
+      </div>
+      <div class="acts">
+        <button class="btn box" type="button" id="next">{en ? 'Next' : '继续'} ▶</button>
+        <button class="btn box" type="button" id="fish"><Icon name="rod" /><span>{en ? 'Cast' : '抛竿'}</span></button>
+        <button class="btn box" type="button" data-open="basket"><Icon name="basket" /><span id="count">0/8</span></button>
+      </div>
+    </div>
+  </div>
+  <dialog id="basket" class="box" aria-label={en ? 'Basket' : '鱼篓'}>
+    <div class="dialog-head"><span class="px-m">{en ? 'Basket' : '鱼篓'}</span><button class="btn box" type="button" data-close>{en ? 'Close' : '关闭'}</button></div>
+    <ul id="catches"></ul>
+  </dialog>
+  <script type="application/json" id="lines" set:html={JSON.stringify(lines).replaceAll('<', '\\u003c')} />
+</section>
+<script>import '../scripts/hero.js';</script>
+<style>
+  .hero { position: relative; }
+  #scene { display: block; width: 100%; height: 384px; image-rendering: pixelated; background: var(--shadow); }
+  .title { position: absolute; top: 42px; left: 0; right: 0; pointer-events: none; }
+  .title h1 { font-size: var(--f-xxl); line-height: 1.25; color: #17365e; }
+  .title span { display: block; }
+  :global(:root[data-theme='night']) .title h1 { color: #fff; }
+  .talk { position: relative; display: grid; grid-template-columns: 144px 1fr; gap: 6px 24px; margin-top: -48px; padding: 18px; }
+  .talk > img { grid-row: 1 / 3; }
+  .say { min-height: 90px; }
+  .say p { margin: 0; }
+  .acts { display: flex; flex-wrap: wrap; gap: 15px; justify-content: flex-end; }
+  #catches { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  #catches :global(li) { display: grid; grid-template-columns: 60px 1fr; gap: 12px; align-items: center; padding: 12px; background: var(--well); line-height: 1.5; font-size: 14px; }
+  #catches :global(img) { image-rendering: pixelated; justify-self: center; }
+  #catches :global(.none img) { filter: brightness(0) opacity(.25); }
+  #catches :global(b) { display: block; font: var(--f-m) / 1.4 var(--pixel); -webkit-font-smoothing: none; }
+  @media (max-width: 720px) {
+    #scene { height: 288px; }
+    .title { top: 15px; }
+    .title h1 { font-size: 24px; }
+    .talk { grid-template-columns: 72px 1fr; gap: 12px 15px; margin-top: -30px; padding: 15px; }
+    .talk > img { width: 72px; height: 72px; grid-row: auto; }
+    .say { min-height: 96px; }
+    .acts { grid-column: 1 / -1; gap: 12px; }
+    .acts .btn { flex: 1; padding: 3px 6px; }
+  }
+</style>

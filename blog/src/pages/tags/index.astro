@@ -1,0 +1,6 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getTags, tagUrl } from '../../lib';
+---
+<Base title="标签"><div class="wrap"><div class="section-head"><h1>标签</h1></div>
+  <ul class="chips">{(await getTags()).map(([t, n]) => <li><a class="btn box" href={tagUrl(t)}>#{t} {n}</a></li>)}</ul></div></Base>
