@@ -3,8 +3,7 @@ import sharp from 'sharp';
 import { PAL, SPRITES } from '../src/scripts/sprites.js';
 
 const out = new URL('../../home/', import.meta.url).pathname;
-const DAY = { ...PAL, '#': '#215697', '+': '#6eaad6', '-': '#a9d3f2', '_': '#eef8ff', u: '#ffd45e', U: '#f0b23a', q: '#ff9ddb', x: '#e3f3ff' };
-const NIGHT = { ...DAY, '#': '#a8d6fa', '+': '#5b93c9', '-': '#2f5686', '_': '#1b3a68', u: '#ffd97a', U: '#d89c3c', x: '#0f2342' };
+const NIGHT = { ...PAL, q: '#ff9ddb', '#': '#a8d6fa', '+': '#5b93c9', '-': '#2f5686', '_': '#1b3a68', u: '#ffd97a', U: '#d89c3c', x: '#0f2342' };
 
 const grid = (w, h) => Array.from({ length: h }, () => Array(w).fill('.'));
 const dot = (g, c, x, y) => { x = Math.round(x); y = Math.round(y); if (g[y]?.[x] !== undefined) g[y][x] = c; };
@@ -19,12 +18,11 @@ const line = (g, c, x0, y0, x1, y1, gap = 1) => { const n = Math.max(Math.abs(x1
 const put = (g, rows, x, y) => rows.forEach((r, j) => [...r].forEach((c, i) => { if (c !== '.') dot(g, c, x + i, y + j); }));
 const STAR = ['..#..', '..#..', '##u##', '..#..', '..#..'], DOT = ['.#.', '#u#', '.#.'];
 
-async function save(g, name, pals = [DAY, NIGHT]) {
-  for (const [i, pal] of pals.entries()) {
-    const tail = i ? '-night' : '';
+async function save(g, name, pal = NIGHT) {
+  {
     const w = g[0].length, buf = Buffer.alloc(w * g.length * 4);
     g.forEach((r, y) => [...r].forEach((c, x) => { if (c !== '.') buf.set([...[1, 3, 5].map((i) => parseInt(pal[c].slice(i, i + 2), 16)), 255], (y * w + x) * 4); }));
-    await sharp(buf, { raw: { width: w, height: g.length, channels: 4 } }).png({ palette: true }).toFile(`${out}${name}${tail}.png`);
+    await sharp(buf, { raw: { width: w, height: g.length, channels: 4 } }).png({ palette: true }).toFile(`${out}${name}.png`);
   }
 }
 
@@ -56,7 +54,7 @@ await save(marks.map((r) => r.map((c) => (c === '+' ? '#' : c))), 'marks');
 
 // —— 被暴風雨般偏執與奇詭的景觀侵襲：越往下越稀，最后化成纸面 ——
 // 横向平铺；正中间留空给字。背景色 z、雨 i 单独配
-Object.assign(DAY, { z: '#16305f', i: '#2f5794' }); Object.assign(NIGHT, { z: '#071430', i: '#1f3f70' });
+Object.assign(NIGHT, { z: '#071430', i: '#1f3f70' });
 const SW = 320, SH = 124, storm = grid(SW, SH);
 let seed = 19; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
@@ -77,8 +75,7 @@ for (let n = 0; n < 6000; n++) {
   // 深色底上，描线换成浅色
   s.forEach((r, j) => [...r].forEach((c, i) => { if (c !== '.') dot(storm, c === '#' ? '-' : c, x + i, y + j); }));
 }
-const lit = (p) => ({ ...p, '-': '#a9d3f2', '_': '#ffffff' });
-await save(storm, 'storm', [lit(DAY), lit(NIGHT)]);
+await save(storm, 'storm', { ...NIGHT, '-': '#a9d3f2', '_': '#ffffff' });
 
 // —— 鏡花水月：天上一个，水里一个，水里的是碎的 ——
 const mirror = grid(48, 44);
@@ -103,7 +100,7 @@ put(pile, SPRITES.girl.slice(0, 20), 32, 4);
 cat(14, 23, 3); cat(56, 23, 4, true); cat(28, 21, 0); cat(43, 22, 5, true);
 cat(3, 33, 1); cat(68, 33, 2, true); cat(17, 33, 5); cat(54, 33, 0, true); cat(30, 32, 4); cat(42, 33, 3, true);
 put(pile, ['.r.', 'rrr', '.r.'], 70, 8); put(pile, D.heart, 12, 8);
-await save(pile, 'pile', [DAY]);
+await save(pile, 'pile');
 
 // —— 如月車站的月臺：伸进海里，前面没有轨道 ——
 const stop = grid(120, 58);
@@ -116,7 +113,51 @@ put(stop, ['..#######', '..#.....#', '..#.....#', '..#######', '..#.....#', '..#
 put(stop, SPRITES.girl, 72, 13);
 for (let y = 6; y < 42; y++) stop[y][104] = stop[y][105] = 'N';
 put(stop, ['...NN...', '..NNNN..', '.yyyyyy.', 'yywwwwyy', '.yyyyyy.', '..yyyy..'], 101, 2);
-await save(stop, 'platform', [DAY]);
+await save(stop, 'platform');
+
+// —— 栈桥：下面的云就是海 ——
+const pier = grid(64, 40);
+for (let x = 14; x < 64; x++) { pier[27][x] = pier[28][x] = x % 6 ? 't' : 'T'; pier[29][x] = 'T'; }
+for (const x of [28, 42, 56]) for (let y = 30; y < 40; y++) pier[y][x] = pier[y][x + 1] = 'T';
+for (let i = 0; i <= 13; i++) pier[21 - Math.round(i * 1.3)][13 - i] = 't';
+for (let y = 5; y < 28; y++) pier[y][0] = 'W';
+put(pier, SPRITES.bobber, 0, 28); put(pier, SPRITES.girl, 13, 3); put(pier, SPRITES.cat, 36, 16);
+await save(pier, 'pier');
+
+// —— 挂在天上的月亮 ——
+const moon = grid(76, 72);
+disc(moon, '_', 40, 40, 29);
+disc(moon, '.', 52, 36, 24);
+for (let y = 0; y < 72; y++) for (let x = 0; x < 76; x++) if (moon[y][x] === '_' && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => (moon[y + j]?.[x + i] ?? '.') === '.')) moon[y][x] = '#';
+put(moon, ['.###', '#...', '....', '.qq.', '.qq.'], 18, 36); put(moon, ['#..', '.##'], 21, 50);
+put(moon, STAR, 46, 30); put(moon, DOT, 60, 22); put(moon, DOT, 58, 44); put(moon, STAR, 4, 6); put(moon, DOT, 66, 60);
+line(moon, '+', 48, 0, 48, 28, 3);
+await save(moon, 'moon');
+
+// —— 鱼座：连成一条沙丁鱼的星 ——
+const fish = grid(96, 72);
+const P = [[8, 34], [24, 22], [46, 18], [64, 28], [84, 14], [80, 34], [86, 54], [64, 42], [44, 50], [22, 46]];
+P.forEach((p, i) => line(fish, '+', ...p, ...P[(i + 1) % P.length], 2));
+line(fish, '-', 24, 22, 28, 34, 2); line(fish, '-', 28, 34, 22, 46, 2); line(fish, '-', 46, 18, 44, 50, 3);
+P.forEach(([x, y], i) => (i % 3 ? put(fish, DOT, x - 1, y - 1) : put(fish, STAR, x - 2, y - 2)));
+put(fish, ['###', '#u#', '###'], 17, 32); put(fish, DOT, 38, 4); put(fish, DOT, 72, 64); put(fish, STAR, 6, 58);
+await save(fish, 'fish');
+
+// —— 月相：过了一年 ——
+const phases = grid(107, 11);
+for (let i = 0; i < 7; i++) for (let y = 0; y < 11; y++) for (let x = -5; x <= 5; x++) {
+  const k = i - 3, d = Math.hypot(x, y - 5), edge = Math.sqrt(Math.max(0, 27 - (y - 5) ** 2)), lim = edge * (1 - Math.abs(k) * 0.66);
+  if (d <= 5.2) phases[y][5 + i * 16 + x] = d > 4.4 ? '#' : k === 0 ? 'u' : (k < 0 ? x > -lim : x < lim) ? '#' : '-';
+}
+await save(phases, 'phases');
+
+// —— 一群沙丁鱼；两层夜色之间的过渡点阵 ——
+const school = grid(66, 34);
+for (const [x, y] of [[0, 12], [18, 2], [22, 19], [40, 9], [52, 24]]) put(school, SPRITES.sardine, x, y);
+await save(school, 'sardines');
+const dither = grid(4, 16);
+for (let y = 0; y < 16; y++) for (let x = 0; x < 4; x++) if (y / 16 < (BAYER[y % 4][x] + 0.5) / 16) dither[y][x] = 'k';
+await save(dither, 'dither');
 
 // —— 最后一扇门：开了一条缝，光从里面漏出来 ——
 const door = grid(44, 46);
@@ -136,7 +177,7 @@ put(meal, ['..yYyoyYyyoyYy...', '.llllllllllllll..', '.lwwwwwwwwwwWWl..', '.lwcw
 for (let x = 2; x < 44; x++) { meal[24][x] = 't'; meal[25][x] = 'T'; }
 for (const x of [5, 39]) for (let y = 26; y < 30; y++) meal[y][x] = meal[y][x + 1] = 'T';
 put(meal, ['.yy', 'yYy', 'yy.'], 34, 21); put(meal, ['yo'], 7, 23);
-await save(meal, 'cereal', [DAY]);
+await save(meal, 'cereal');
 
 // —— 海百合，中间空着的地方站着那扇门：一节一节的茎，羽毛一样的腕。其中一朵戴着圍笑的红发卡 ——
 const lilies = grid(120, 70);
@@ -154,7 +195,7 @@ const lily = (x, base, h, main, tip, sway, pin) => {
 };
 lily(17, 66, 26, 'c', 'w', 3); lily(33, 67, 44, 'p', 'w', -3, true); lily(89, 67, 36, 'v', 'w', 3); lily(106, 66, 20, 'y', 'w', 2);
 for (let x = 0; x < 120; x++) { const t = Math.round(66 + Math.sin(x / 9) * 1.5); for (let y = t; y < 70; y++) lilies[y][x] = y === t && x % 5 ? 'e' : 'E'; }
-await save(lilies, 'lilies', [DAY]);
+await save(lilies, 'lilies');
 const seabed = grid(120, 4);
 for (let x = 0; x < 120; x++) { const t = Math.round(66 + Math.sin(x / 9) * 1.5) - 66; for (let y = Math.max(0, t); y < 4; y++) seabed[y][x] = y === t && x % 5 ? 'e' : 'E'; }
-await save(seabed, 'seabed', [DAY]);
+await save(seabed, 'seabed');
