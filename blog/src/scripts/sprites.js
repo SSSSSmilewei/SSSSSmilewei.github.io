@@ -162,6 +162,39 @@ export const SPRITES = {
     'wwwwwwwwwwwwwwwwwwwwwwww',
     '.WWWWWWwwwWWWWWWWwwWWWW.',
   ],
+  tuna: [
+    '..............kk............',
+    '.............kNNk...........',
+    '.......kkkkkkkNNNkkk......kk',
+    '....kkkNNNNNNNNNNNNNkkk..kNk',
+    '..kkNNNNNNNNNNNNNNNNNyNkkNNk',
+    '.kNNwkNNNNNNNNNNNNNNNNNNNNk.',
+    'kNNNkkNnnnnnnnnnnnnnnnnNNk..',
+    'kkkNNnnWWWWWWWWWWWWnnnkkNNk.',
+    '.kWWWWWWWwwwwwwWWWWkkk..kNNk',
+    '..kkWWwwwwwwwwWkkkkyk....kNk',
+    '....kkkkkkkkkkkNNk........kk',
+    '............kNNk............',
+    '.............kk.............',
+  ],
+  lamprey: [
+    '........................kkk...',
+    '....kkkkkkkkkkkkkkkkkkkkmmmkk.',
+    '..kkmmmmmmmmmmmmmmmmmmmmmmmmmk',
+    '.kSmmkwkmkmkmkmkmkmkmkmmmmmmk.',
+    'kSrSmkkkmkmkmkmkmkmkmkmmmkkk..',
+    'krwrSmccccccccccccccccckk.....',
+    'kSrSkkkkkkkkkkkkkkkkkkk.......',
+    '.kkk..........................',
+  ],
+  can: ['..kkkkkkkk..', '.kwWWWWWWWk.', 'kwkkkkkkkkWk', 'kblllllllBBk', 'kbwwbbbwwBBk', 'kbbwwwwwbBBk', 'kbwwbbbwwBBk', 'kblllllllBBk', '.kBBBBBBBBk.', '..kkkkkkkk..'],
+  ticket: ['kkkkkkkkkkkkk', 'keeeeeeeeeeek', 'kellelleeerek', '.keeeeeeerrk.', '.kelllleerrk.', 'keeeeeeeeerek', 'kelleleleeeek', 'kkkkkkkkkkkkk'],
+  bulb: ['...kkkk...', '..kyyyyk..', '.kywyyyyk.', '.kwyyyyyk.', '.kyyrryyk.', '.kyyyyyYk.', '..kyyyYk..', '...kWWk...', '...kWWk...', '....kk....'],
+  cone: ['.....rr.....', '.....rr.....', '....orrr....', '....orrr....', '....wwww....', '...wwwwww...', '...orrrrr...', '..orrrrrrr..', '..wwwwwwww..', '.orrrrrrrRr.', '.orrrrrrRRR.', 'RRRRRRRRRRRR'],
+  sign: ['.....kk.....', '....kyyk....', '...kyyyyk...', '..kyykkyyk..', '.kyyykkyyyk.', 'kyyyykkyyyyk', '.kyyyyyyyyk.', '..kyykkyyk..', '...kyyyyk...', '....kyyk....', '.....kk.....', '.....WN.....', '.....WN.....', '.....WN.....', '.....WN.....', '.....WN.....', '.....WN.....', '.....WN.....', '.....WN.....'],
+  radio: ['.........k', '........k.', '.......k..', 'kkkkkkkkkk', 'krrrrrrrrk', 'krkkkrwwrk', 'krkWkrrrrk', 'krkkkrwrwk', 'kRRRRRRRRk', 'kkkkkkkkkk'],
+  pudding: ['...kkkk...', '..kTTTTk..', '.kyTyyTyk.', '.kyyyyyyk.', 'kyyyyyyyyk', 'kWWWWWWWWk', '.kkkkkkkk.'],
+  tv: ['..k.....k..', '...k...k...', '....k.k....', 'kkkkkkkkkkk', 'knnnnnnnNNk', 'kncccccnyNk', 'knccwccnNNk', 'kncccccnrNk', 'knnnnnnnNNk', 'kkkkkkkkkkk', '.kk.....kk.'],
   flower: ['.pp.', 'pyyp', '.pp.'],
   bobber: ['.r.', 'rrr', 'www'],
   // 界面图标 12×12
@@ -170,12 +203,17 @@ export const SPRITES = {
   iconSearch: ['...llll.....', '..lccccl....', '.lcwccccl...', '.lwcccccl...', '.lcccccccl..', '.lccccccl...', '..lccccl....', '...lllllll..', '.......llll.', '........llll', '.........ll.', '............'],
   iconFont: ['............', '.llllllllll.', '.llllllllll.', '.l...ll...l.', '.....ll.....', '.....ll.....', '.....ll.....', '.....ll.....', '.....ll.....', '....llll....', '............', '............'],
   iconRod: ['.........ll.', '........ll..', '.......ll.m.', '......ll..m.', '.....ll...m.', '....ll....m.', '...ll.....m.', '..ll.....rrr', '.ll......www', 'lll.........', 'll..........', '............'],
+  iconTuna: ['............', '............', '....lllll...', '..llnnnnnl.l', '.lnnnnnnnnll', 'lwlnnnnnnnl.', 'lnnnnnnnnnl.', '.lWWWWWWWnll', '..llWWWWl.ll', '....llll...l', '............', '............'],
+  iconHole: ['llllllllllll', 'l..........l', 'l.llllllll.l', 'l.l......l.l', 'l.l.llll.l.l', 'l.l.lyyl.l.l', 'l.l.lyyl.l.l', 'l.l.llll.l.l', 'l.l......l.l', 'l.llllllll.l', 'l..........l', 'llllllllllll'],
+  iconCity: ['.....ll.....', '.....ll.....', '...llllll...', '...lylyyl...', '...llllll...', 'llllyyylllll', 'lyyllllllyyl', 'lllllylyllll', 'lylyllllylyl', 'lllllyylllll', 'llllllllllll', '............'],
+  iconTrain: ['..llllllll..', '.lyyyyyyyyl.', '.llllllllll.', '.lccclccccl.', '.lccclccccl.', '.lccclccccl.', '.llllllllll.', '.lylllllryl.', '.llllllllll.', '..ll....ll..', '.ll......ll.', 'll........ll'],
+  iconNote: ['....llllllll', '....llllllll', '....l......l', '....l......l', '....l......l', '....l......l', '....l......l', '.llll...llll', 'lllll..lllll', 'lllll..lllll', '.lll....lll.', '............'],
   iconBasket: ['....llll....', '...l....l...', '..l......l..', '.llllllllll.', '.ltTtTtTtTl.', '.lTtTtTtTtl.', '.ltTtTtTtTl.', '..lTtTtTtl..', '..ltTtTtTl..', '..llllllll..', '............', '............'],
   cursor: ['kk..........', 'kwk.........', 'kwwk........', 'kwwwk.......', 'kwwwwk......', 'kwwwwwk.....', 'kwwwwwwk....', 'kwwwkkkk....', 'kwkwwk......', 'kk.kwwk.....', '...kwwk.....', '....kk......'],
   pointer: ['....kk......', '...kwwk.....', '...kwwk.....', '...kwwkkk...', '...kwwkwkkk.', '.kkkwwwwwwwk', 'kwwkwwwwwwwk', '.kwwwwwwwwwk', '..kwwwwwwwwk', '..kwwwwwwwk.', '...krrrrrrk.', '...kkkkkkkk.'],
 };
 
-export function paint(ctx, name, x, y, { flip = false, pal = PAL } = {}) {
+export function paint(ctx, name, x, y, { flip = false, turn = false, pal = PAL } = {}) {
   const rows = SPRITES[name];
   const w = rows[0].length;
   rows.forEach((row, j) => {
@@ -183,7 +221,9 @@ export function paint(ctx, name, x, y, { flip = false, pal = PAL } = {}) {
       const c = row[i];
       if (c === '.') continue;
       ctx.fillStyle = pal[c];
-      ctx.fillRect(Math.round(x) + (flip ? w - 1 - i : i), Math.round(y) + j, 1, 1);
+      // turn：头朝下竖着画
+      if (turn) ctx.fillRect(Math.round(x) + j, Math.round(y) + w - 1 - i, 1, 1);
+      else ctx.fillRect(Math.round(x) + (flip ? w - 1 - i : i), Math.round(y) + j, 1, 1);
     }
   });
 }

@@ -20,7 +20,7 @@ async function save(rows, file, { scale = 1, flip = false, pal = PAL, pad = 0 } 
 }
 
 const night = { ...PAL, l: '#8cc4f0' };
-for (const [k, f] of Object.entries({ iconSun: 'sun', iconMoon: 'moon', iconSearch: 'search', iconFont: 'font', iconRod: 'rod', iconBasket: 'basket' })) {
+for (const [k, f] of Object.entries({ iconSun: 'sun', iconMoon: 'moon', iconSearch: 'search', iconFont: 'font', iconRod: 'rod', iconBasket: 'basket', iconTuna: 'tuna', iconHole: 'hole', iconCity: 'city', iconTrain: 'train', iconNote: 'note' })) {
   await save(SPRITES[k], `icon-${f}.png`);
   await save(SPRITES[k], `icon-${f}-night.png`, { pal: night });
 }
@@ -38,17 +38,5 @@ await save(waveRows('m'), 'wave-night.png', { pal: { ...PAL, m: '#2c5a8f' } });
 // 网站图标：角色的头
 const head = SPRITES.girl.slice(0, 16).map((r) => r.slice(0, 18));
 await save(head, '../favicon.png', { scale: 4 });
-
-// 根域名主页（../home）用的插画：栈桥、角色和猫
-const pier = Array.from({ length: 40 }, () => Array(64).fill('.'));
-const put = (rows, x, y) => rows.forEach((r, j) => [...r].forEach((c, i) => { if (c !== '.' && pier[y + j]?.[x + i] !== undefined) pier[y + j][x + i] = c; }));
-for (let x = 14; x < 64; x++) { pier[27][x] = x % 6 ? 't' : 'T'; pier[28][x] = x % 6 ? 't' : 'T'; pier[29][x] = 'T'; }
-for (const x of [28, 42, 56]) for (let y = 30; y < 40; y++) pier[y][x] = pier[y][x + 1] = 'T';
-for (let i = 0; i <= 13; i++) pier[21 - Math.round(i * 1.3)][13 - i] = 'T';
-for (let y = 5; y < 28; y++) pier[y][0] = 'W';
-put(SPRITES.bobber, 0, 28);
-put(SPRITES.girl, 13, 3);
-put(SPRITES.cat, 36, 16);
-await save(pier.map((r) => r.join('')), '../../../home/pier.png');
 
 // public/images/badge.png（88×31 友链徽章）是单独画好的，不由这里生成
