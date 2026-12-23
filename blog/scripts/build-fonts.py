@@ -53,7 +53,10 @@ def ranges(cs):
 shutil.rmtree(OUT, ignore_errors=True)
 OUT.mkdir(parents=True)
 css = ["/* 由 scripts/build-fonts.py 生成，不要手改 */"]
-for i, cs in enumerate(chunks):
+
+
+def make(cs):
+    """只留下 cs 里的字，并改名"""
     font = TTFont(SRC)
     opt = subset.Options(flavor="woff2", layout_features=["*"], name_IDs=["*"])
     s = subset.Subsetter(opt)
@@ -64,12 +67,18 @@ for i, cs in enumerate(chunks):
             rec.string = "Mizu Pixel"
         elif rec.nameID == 6:
             rec.string = "MizuPixel-Regular"
-    font.flavor = "woff2"
-    font.save(OUT / f"mizu-pixel-{i:02d}.woff2")
+    return font
+
+
+for i, cs in enumerate(chunks):
+    make(cs).save(OUT / f"mizu-pixel-{i:02d}.woff2")
     css.append(
         "@font-face{font-family:'Mizu Pixel';font-display:swap;"
         f"src:url(/fonts/mizu-pixel-{i:02d}.woff2) format('woff2');unicode-range:{ranges(cs)}}}"
     )
 (ROOT / "src/styles/fonts.css").write_text("\n".join(css) + "\n", encoding="utf8")
 shutil.copy(PKG / "LICENSE", OUT / "OFL.txt")
+# 根域名主页只带自己用到的字。改了那边的文字要重跑一次
+home = ROOT.parent / "home"
+make(sorted({ord(c) for c in (home / "index.html").read_text(encoding="utf8")} & cmap)).save(home / "mizu-pixel.woff2")
 print(len(chunks), "片，首片", (OUT / "mizu-pixel-00.woff2").stat().st_size // 1024, "KB")

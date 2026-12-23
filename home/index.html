@@ -12,59 +12,101 @@
 <link rel="icon" href="favicon.png">
 <style>
   @font-face { font-family: 'Mizu Pixel'; src: url(mizu-pixel.woff2) format('woff2'); font-display: swap; }
-  :root { color-scheme: light dark; --sky: #ceeaff url(flowertile.png); --paper: #fff; --line: #215697; --shadow: #6eaad6; --ink: #17365e; --sub: #45658c; --pink: #ffd9f0; --wave: url(wave.png); --sea: #6eaad6; }
-  @media (prefers-color-scheme: dark) {
-    :root { --sky: #0f2342; --paper: #17315a; --line: #8cc4f0; --shadow: #2c5a8f; --ink: #e3f1ff; --sub: #a9c6e4; --pink: #55305f; --wave: url(wave-night.png); --sea: #2c5a8f; }
-  }
+  /* --u：一个像素画的像素有多大。整张图跟着它放大，永远对齐 */
+  :root { color-scheme: light dark; --u: 4px; --small: 24px; --paper: #e3f3ff url(paper.png); --ink: #17365e; --line: #215697; --sea: #6eaad6; --wave: url(wave.png); --storm: url(storm.png); --night: #16305f; --hover: #ffd9f0; }
+  @media (prefers-color-scheme: dark) { :root { --paper: #0f2342 url(paper-night.png); --ink: #e3f1ff; --line: #a8d6fa; --sea: #2c5a8f; --wave: url(wave-night.png); --storm: url(storm-night.png); --night: #071430; --hover: #55305f; } }
+  @media (min-resolution: 1.9dppx) { :root { --small: 18px; } }
+  @media (max-width: 600px) { :root { --u: 3px; } }
+  @media (max-width: 600px) and (min-resolution: 2.9dppx) { :root { --small: 16px; } }
+  @media (max-width: 372px) { :root { --u: 2.5px; } }
   * { box-sizing: border-box; }
-  body { margin: 0; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; background: var(--sky); color: var(--ink); font: 24px/1.5 'Mizu Pixel', 'PingFang SC', 'Microsoft YaHei', monospace; -webkit-font-smoothing: none; image-rendering: pixelated; }
-  main { width: min(720px, 100% - 42px); margin: auto; padding: 48px 0; }
-  .me { display: flex; align-items: center; gap: 30px; }
-  .me img { width: 144px; height: 144px; }
-  h1 { margin: 0; font-size: 48px; font-weight: 400; line-height: 1.2; }
-  h1 small { display: block; font-size: 24px; color: var(--sub); }
-  .box, .me img { background: var(--paper); box-shadow: 0 -3px var(--line), 0 3px var(--line), -3px 0 var(--line), 3px 0 var(--line), 0 9px var(--shadow); }
-  .slogan { margin: 36px 0; }
-  .slogan p { margin: 0; }
-  .slogan p + p { font-size: 12px; line-height: 2; color: var(--sub); }
-  a { color: var(--ink); text-decoration: none; }
-  a:hover { background: var(--pink); }
-  a:focus-visible { outline: 3px dashed var(--line); outline-offset: 6px; }
-  .blog { display: inline-block; padding: 12px 24px; }
-  ul { display: flex; flex-wrap: wrap; gap: 6px 24px; margin: 39px 0 0; padding: 0; list-style: none; }
-  li a { text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: var(--shadow); text-underline-offset: 6px; }
-  .sea { position: relative; height: 72px; background: var(--sea); }
+  html { overflow-x: clip; }
+  body { margin: 0; background: var(--paper); background-size: calc(96 * var(--u)); color: var(--ink); text-align: center; font: 24px/1.5 'Mizu Pixel', 'PingFang SC', 'Microsoft YaHei', monospace; -webkit-font-smoothing: none; }
+  img, body, .sea::before { image-rendering: pixelated; }
+  a { color: inherit; text-underline-offset: 5px; }
+  a:hover { background: var(--hover); }
+  a:focus-visible { outline: 3px dashed var(--line); outline-offset: 3px; }
+  h1 { margin: 24px 0 18px; font-size: 48px; font-weight: 400; line-height: 1.25; }
+  p { margin: 36px 0; line-height: 2; }
+  img { display: block; margin: 0 auto; }
+  main { font-size: var(--small); }
+  header { padding-top: 48px; }
+  header p { margin: 0; font-size: var(--small); overflow-wrap: anywhere; }
+  .marks { width: calc(63 * var(--u)); }
+  /* 暴风雨：一张图横着铺满，正中间的空位留给第一句 */
+  .storm { display: grid; place-content: center; height: calc(124 * var(--u)); margin-top: 48px; padding-bottom: calc(6 * var(--u)); background: var(--storm) 50% 0 / calc(320 * var(--u)) repeat-x; color: #fff; }
+  .storm p { margin: 0; line-height: 1.75; }
+  .door { width: calc(44 * var(--u)); }
+  .push { margin: 72px 0 96px; font-size: 48px; line-height: 1.2; }
+  .mirror { width: calc(48 * var(--u)); margin-top: 96px; }
+  .wake { margin: 120px 0; }
+  .cereal { width: calc(46 * var(--u)); }
+  /* 中间隔了一年 */
+  .year { margin-top: 240px; }
+  .pile { width: calc(84 * var(--u)); }
+  .cross { margin: 120px 0 48px; }
+  .platform { position: relative; z-index: 1; width: calc(120 * var(--u)); margin-bottom: calc(-10 * var(--u)); }
+  /* 水面往下，一层比一层深 */
+  .sea { position: relative; padding: 216px 0 0; color: #fff; background: linear-gradient(var(--sea) 96px, #3273ae 96px 42%, #25609a 42% 58%, #1a4b80 58% 76%, #123a68 76%); }
   .sea::before { content: ''; position: absolute; inset: -12px 0 auto; height: 24px; background: var(--wave) 0 0 / 96px 24px; animation: drift 6s steps(32) infinite; }
-  .sea img { position: absolute; right: max(0px, 50% - 540px); bottom: 36px; width: 192px; height: 120px; }
+  .melt { padding-left: .5em; letter-spacing: .5em; }
+  .sea .when { margin: 96px 0 120px; }
+  /* 海底：海百合中间站着那扇门，门就是去博客的入口 */
+  .bed { position: relative; height: calc(88 * var(--u)); background: url(seabed.png) 50% calc(66 * var(--u)) / calc(120 * var(--u)) repeat-x, linear-gradient(transparent calc(70 * var(--u)), #c4b98a 0); }
+  .lilies { width: calc(120 * var(--u)); }
+  .bed a { position: absolute; left: 50%; bottom: calc(5 * var(--u)); transform: translateX(-50%); color: #17365e; font-size: 24px; }
+  .bed a:hover { background: none; }
+  .bed a img { margin-bottom: calc(1 * var(--u)); }
+  .bed a span { padding: 0 6px; }
+  .bed a:hover span { background: #ffd9f0; }
+  .bed a:focus-visible { outline-color: #17365e; }
   @keyframes drift { to { background-position-x: 96px; } }
-  @media (min-resolution: 1.9dppx) { .slogan p + p { font-size: 18px; } }
-  @media (min-resolution: 2.9dppx) { .slogan p + p { font-size: 16px; } }
-  @media (max-width: 560px) { main { padding-bottom: 120px; } .me { gap: 21px; } .me img { width: 72px; height: 72px; } h1 { font-size: 36px; } }
+  @media (prefers-color-scheme: dark) { .sea { background: linear-gradient(var(--sea) 96px, #1f4a7c 96px 42%, #183c68 42% 58%, #112e54 58% 76%, #0b2243 76%); } }
+  @media (max-width: 420px) { h1 { font-size: 36px; } }
   @media (prefers-reduced-motion: reduce) { .sea::before { animation: none; } }
 </style>
 </head>
 <body>
-<main>
-  <header class="me">
-    <img src="avatar-pixel.png" alt="围笑的像素头像：戴眼镜的猫耳少女">
-    <h1>圍笑<small>Smilewei / 山貓貓</small></h1>
-  </header>
-  <div class="slogan">
-    <p>永持希望，保持圍笑。</p>
-    <p lang="en">Always Hopeful and keep your Smilewei.</p>
-    <p lang="eo">Ĉiam Esperplena kaj konservu vian Ridetowein.</p>
+
+<header>
+  <picture><source srcset="marks-night.png" media="(prefers-color-scheme: dark)"><img class="marks" src="marks.png" alt=""></picture>
+  <h1>圍笑 Smilewei<br>山貓貓 Shanmoew</h1>
+  <p>Smilewei@Shanmoew-denied.win</p>
+</header>
+
+<main lang="zh-Hant">
+  <div class="storm"><p>被暴風雨般<br>偏執與奇詭的景觀侵襲之後，</p></div>
+  <p>殘存的理智給了你最後一扇門。</p>
+  <picture><source srcset="door-night.png" media="(prefers-color-scheme: dark)"><img class="door" src="door.png" alt=""></picture>
+  <p class="push">推開，</p>
+
+  <p>這次，沒有性別焦慮和邊緣性人格障礙，</p>
+  <p>沒有小鎮做題家和不自由，</p>
+  <p>沒有困頓的苦痛、不甘和憤恨。</p>
+
+  <picture><source srcset="mirror-night.png" media="(prefers-color-scheme: dark)"><img class="mirror" src="mirror.png" alt=""></picture>
+  <p>存在於兔子洞的一切都是鏡花水月，<br>深切的幻夢。</p>
+  <p class="wake">愛麗絲從夢中醒來了。</p>
+  <img class="cereal" src="cereal.png" alt="">
+  <p>只是山貓貓在吃麥片而已。</p>
+  <p>——2025.12.19 冬夜 長沙</p>
+
+  <p class="year">而你也看到了，</p>
+  <img class="pile" src="pile.png" alt="">
+  <p>圍笑從山貓堆裡鑽了出來，</p>
+  <p class="cross">穿過如月車站的月臺，</p>
+  <img class="platform" src="platform.png" alt="">
+
+  <div class="sea">
+    <p>如海百合一般</p>
+    <p class="melt">融入汪洋大海。</p>
+    <p class="when">——2026.12.24 冬夜 長沙</p>
+    <div class="bed">
+      <img class="lilies" src="lilies.png" alt="">
+      <a href="https://blog.shanmoew-denied.win/"><img class="door" src="door.png" alt=""><span>進入博客</span></a>
+    </div>
   </div>
-  <a class="blog box" href="https://blog.shanmoew-denied.win/">去博客 →</a>
-  <ul>
-    <li><a rel="me" href="https://github.com/SSSSSmilewei">GitHub</a></li>
-    <li><a rel="me" href="https://space.bilibili.com/101670276">Bilibili</a></li>
-    <li><a rel="me" href="https://twitter.com/smilewei114514">Twitter</a></li>
-    <li><a rel="me" href="https://t.me/smilewei114514">Telegram</a></li>
-    <li><a rel="me" href="https://bsky.app/profile/smilewei114514.bsky.social">Bluesky</a></li>
-    <li><a rel="me" href="https://discord.gg/HS6VHGC6">Discord</a></li>
-    <li><a rel="me" href="mailto:sssssmilewei@gmail.com">Email</a></li>
-  </ul>
 </main>
-<div class="sea"><img src="pier.png" alt=""></div>
+
 </body>
 </html>
