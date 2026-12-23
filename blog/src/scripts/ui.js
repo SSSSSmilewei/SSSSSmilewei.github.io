@@ -26,6 +26,11 @@ if ($('#trad')) {
   if (load('trad') === '1') toTrad();
 }
 
+// 头像
+const setAvatar = (src) => window.__setAvatar?.(src);
+setAvatar(load('avatar')); // 页头以下的头像也换上
+document.querySelectorAll('[data-avatar]').forEach((b) => b.addEventListener('click', () => { save('avatar', b.dataset.avatar); setAvatar(b.dataset.avatar); }));
+
 // 弹窗
 document.addEventListener('click', (e) => {
   const open = e.target.closest('[data-open]');

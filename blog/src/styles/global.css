@@ -110,12 +110,13 @@ h2, h3 { font-size: var(--f-l); margin: 0; }
 .top nav, .tools { display: flex; flex-wrap: wrap; gap: 12px; }
 .top .btn { min-height: 42px; }
 .tools .btn { padding: 3px 9px; min-width: 42px; }
+.brand { display: flex; align-items: center; gap: 15px; }
 .sitename { font-family: var(--pixel); font-size: 24px; color: var(--ink); text-decoration: none; -webkit-font-smoothing: none; }
 @media (max-width: 720px) {
   .top { padding: 12px 0; gap: 12px; }
   .top nav { width: 100%; order: 3; display: grid; grid-template-columns: repeat(auto-fit, minmax(54px, 1fr)); gap: 9px; }
   .top nav .btn { padding: 3px 0; }
-  .sitename { width: 100%; font-size: 24px; }
+  .brand { width: 100%; }
 }
 .foot { position: relative; margin-top: 72px; padding: 66px 0 36px; background: var(--shadow); color: #0e2a4d; text-align: center; }
 .foot::before { content: ''; position: absolute; inset: -12px 0 auto; height: 24px; background: url(/images/wave.png) 0 0 / 96px 24px; image-rendering: pixelated; animation: drift 6s steps(24) infinite; }

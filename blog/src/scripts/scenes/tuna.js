@@ -66,7 +66,6 @@ export default function tuna(env) {
     let record = best();
     if (score > record) { record = score; try { localStorage.setItem('best-tuna', score); } catch { /* 存不了也能玩 */ } }
     env.say('tunaHit', { n: score, best: record });
-    if (score >= 10) env.win('can');
     env.refresh();
   }
 
@@ -96,15 +95,15 @@ export default function tuna(env) {
         const lanes = [0, 1, 2].sort(() => Math.random() - 0.5);
         // 多半冲着人来，站着不动躲不过
         if (Math.random() < 0.6) lanes.sort((a, b) => (b === lane) - (a === lane));
-        for (const l of lanes.slice(0, n)) if (!fish.some((f) => f.lane === l)) fish.push({ lane: l, t: 0, warn: Math.max(9, 18 - score * 0.45) });
-        next = Math.max(15, 30 - score * 0.8);
+        for (const l of lanes.slice(0, n)) if (!fish.some((f) => f.lane === l)) fish.push({ lane: l, t: 0, warn: Math.max(5, 18 - score * 0.3) });
+        next = Math.max(11, 30 - score * 0.6);
       }
       for (const f of fish) {
         f.t++;
         if (f.t >= f.warn && !f.out) { f.out = true; broken[f.lane] = 26; env.beep(1400, 0.1); }
         if (f.t >= f.warn + 4 && !f.done) {
           f.done = true;
-          if (playing) { if (Math.abs(at - f.lane) < 0.5) hit(); else { score++; env.beep(330 + score * 12, 0.06); env.say('tunaScore', { n: score }); } }
+          if (playing) { if (Math.abs(at - f.lane) < 0.5) hit(); else { score++; env.beep(330 + Math.min(score, 60) * 12, 0.06); env.say('tunaScore', { n: score }); if (score === 10) env.win('can'); } }
         }
       }
       fish = fish.filter((f) => f.t < f.warn + 16);

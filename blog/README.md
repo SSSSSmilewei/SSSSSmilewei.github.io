@@ -37,8 +37,10 @@ npm run dev
 | 友链、安利 | 后台里改，或 `src/data/*.json` |
 | 颜色、字号 | `src/styles/global.css` 开头 |
 | 像素画 | `src/scripts/sprites.js`，改完跑 `node scripts/build-sprites.mjs` |
-| 水面、钓鱼 | `src/scripts/scene.js` |
-| 升级像素字体 | `scripts/build-fonts.py` |
+| 头像、照片墙 | 后台里改，或 `src/data/avatars.json`、`photos.json` |
+| 首页的场景和小游戏 | `src/scripts/scenes/`，一个场景一个文件；收藏品在 `items.js` |
+| 根域名那页的插画 | `scripts/build-home.mjs`，图片会写进 `../home` |
+| 升级像素字体，或改了 `../home/index.html` 的字 | `scripts/build-fonts.py` |
 
 ## 许可
 

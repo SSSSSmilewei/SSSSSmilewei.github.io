@@ -59,8 +59,35 @@ collections:
       - { name: body, label: 正文, widget: markdown }
 
   - name: data
-    label: 友链和安利
+    label: 头像、照片墙、友链和安利
     files:
+      - name: avatars
+        label: 头像
+        file: blog/src/data/avatars.json
+        fields:
+          - name: avatars
+            label: 头像（第一张是默认的）
+            widget: list
+            min: 1
+            summary: '{{name}}'
+            fields:
+              - { name: name, label: 名字, widget: string }
+              - { name: image, label: 图片, widget: image, hint: 最好是正方形 }
+      - name: photos
+        label: 照片墙
+        file: blog/src/data/photos.json
+        fields:
+          - name: photos
+            label: 照片
+            widget: list
+            summary: '{{kind}}：{{title}}'
+            fields:
+              - { name: kind, label: 挂在哪面墙, widget: select, options: [人设, 摄影], default: 人设 }
+              - { name: title, label: 标题, widget: string }
+              - { name: image, label: 图片, widget: image }
+              - { name: date, label: 时间, widget: string, required: false, hint: 随便写，比如 2025 夏 }
+              - { name: by, label: 画师或地点, widget: string, required: false }
+              - { name: note, label: 想说的话, widget: text, required: false }
       - name: friends
         label: 友链
         file: blog/src/data/friends.json

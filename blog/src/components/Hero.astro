@@ -1,5 +1,6 @@
 ---
 import site from '../data/site.json';
+import avatars from '../data/avatars.json';
 import Icon from './Icon.astro';
 const { en = false } = Astro.props;
 const first = en ? 'Hi, you can call me Smilewei or Shanmeow!' : site.intro[0];
@@ -25,7 +26,7 @@ const scenes = [
   </div>
   <div class="wrap">
     <div class="talk box">
-      <img class="pixelated" src="/images/avatar-pixel.png" width="144" height="144" alt={en ? 'Pixel portrait of Smilewei' : '围笑的像素头像：戴眼镜的猫耳少女'} />
+      <img class="avatar pixelated" src={avatars.avatars[0].image} width="144" height="144" alt={en ? 'Portrait of Smilewei' : '围笑的头像'} />
       <div class="say">
         <p class="px-m" id="line" aria-live="polite">{first}</p>
         <p class="sub" id="line-sub"></p>

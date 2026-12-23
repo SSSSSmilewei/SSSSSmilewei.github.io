@@ -2,6 +2,7 @@
 import '../styles/fonts.css';
 import '../styles/global.css';
 import site from '../data/site.json';
+import Avatar from '../components/Avatar.astro';
 import Icon from '../components/Icon.astro';
 import { getNotes } from '../lib';
 
@@ -55,7 +56,7 @@ const path = Astro.url.pathname;
   <body>
     <a class="skip" href="#main">{en ? 'Skip to content' : '跳到正文'}</a>
     <header class="wrap top">
-      <a class="sitename" href={en ? '/en-us/' : '/'}>{siteName}</a>
+      <div class="brand"><Avatar en={en} /><a class="sitename" href={en ? '/en-us/' : '/'}>{siteName}</a></div>
       <nav aria-label={en ? 'Main' : '主导航'}>
         {nav.map(([href, label]) => <a class="btn box" href={href} aria-current={path === href ? 'page' : undefined}>{label}</a>)}
       </nav>

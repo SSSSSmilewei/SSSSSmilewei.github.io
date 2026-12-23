@@ -9,7 +9,7 @@ const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
 export default function station(env) {
   const { rect, paint, text } = env;
-  let playing = false, score = 0, lost = 0, train = null, warp = 0, gap = 0, aboard = false;
+  let playing = false, score = 0, rode = 0, won = false, lost = 0, train = null, warp = 0, gap = 0, aboard = false;
   document.fonts.load("12px 'Mizu Pixel'", [...GOOD, ...NEAR, ...JUNK].join('')).catch(() => {});
 
   const wave = (x) => Math.sin(x / 17 + env.tick / 40) * (2.5 + warp * 0.35) + Math.sin(x / 41 - env.tick / 55) * (2 + warp * 0.3);
@@ -18,15 +18,17 @@ export default function station(env) {
   function call() {
     const good = Math.random() < 0.5;
     const name = good ? pick(GOOD) : score >= 3 && Math.random() < 0.6 ? pick(NEAR) : pick(JUNK);
-    train = { x: -110, good, name, wait: Math.max(26, 58 - score * 3), state: 'in' };
+    train = { x: -110, good, name, wait: Math.max(12, 58 - score * 2), state: 'in' };
     env.beep(740, 0.12); setTimeout(() => env.beep(587, 0.2), 140);
   }
   function over(kind) {
     playing = false;
     env.say(kind, { n: score });
-    if (score >= 5) env.win('ticket');
     env.refresh();
   }
+
+  // 光站着不上车拿不到车票
+  function prize() { if (!won && score >= 5 && rode >= 2) { won = true; env.win('ticket'); } }
 
   function drawTrain() {
     if (!train) return;
@@ -45,10 +47,10 @@ export default function station(env) {
     label: () => (playing ? 'board' : 'start'),
     busy: () => playing || warp > 0 || !!train,
     act() {
-      if (!playing) { playing = true; score = lost = warp = 0; train = null; aboard = false; gap = 14; env.say('stGo'); return; }
+      if (!playing) { playing = true; score = rode = lost = warp = 0; won = false; train = null; aboard = false; gap = 14; env.say('stGo'); return; }
       if (train?.state !== 'stop') { env.say('stWait'); return; }
       train.state = 'out'; aboard = true;
-      if (train.good) { score++; env.beep(1047, 0.15); env.say('stGood', { n: score, name: train.name }); }
+      if (train.good) { score++; rode++; env.beep(1047, 0.15); env.say('stGood', { n: score, name: train.name }); prize(); }
       else { warp = 60; env.beep(70, 0.8, { type: 'sawtooth' }); over('stBad'); }
     },
     click() { if (playing && train?.state === 'stop') this.act(); },
@@ -59,7 +61,7 @@ export default function station(env) {
       if (train.state === 'in') { const d = stopX() - train.x; train.x += Math.max(1, d / 6); if (d <= 1) { train.x = stopX(); train.state = 'stop'; } }
       else if (train.state === 'stop') { if (--train.wait <= 0) {
         train.state = 'out';
-        if (train.good) { lost++; if (lost >= 2) over('stLast'); else env.say('stMissed', { name: train.name }); } else { score++; env.beep(880, 0.08); env.say('stPassed', { n: score }); }
+        if (train.good) { lost++; if (lost >= 2) over('stLast'); else env.say('stMissed', { name: train.name }); } else { score++; env.beep(880, 0.08); env.say('stPassed', { n: score }); prize(); }
       } } else { train.v = (train.v ?? 1) * 1.18; train.x += train.v; if (train.x > env.W + 10) { train = null; aboard = false; gap = 12; } }
     },
     draw() {
