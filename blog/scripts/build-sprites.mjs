@@ -20,7 +20,7 @@ async function save(rows, file, { scale = 1, flip = false, pal = PAL, pad = 0 } 
 }
 
 const night = { ...PAL, l: '#8cc4f0' };
-for (const [k, f] of Object.entries({ iconSun: 'sun', iconMoon: 'moon', iconSearch: 'search', iconFont: 'font', iconRod: 'rod', iconBasket: 'basket', iconTuna: 'tuna', iconHole: 'hole', iconCity: 'city', iconTrain: 'train', iconNote: 'note' })) {
+for (const [k, f] of Object.entries({ iconSun: 'sun', iconMoon: 'moon', iconSearch: 'search', iconFont: 'font', iconRod: 'rod', iconBasket: 'basket', iconTuna: 'tuna', iconHole: 'hole', iconCity: 'city', iconTrain: 'train', iconVeil: 'veil', iconStream: 'stream', iconDoor: 'door', iconNote: 'note' })) {
   await save(SPRITES[k], `icon-${f}.png`);
   await save(SPRITES[k], `icon-${f}-night.png`, { pal: night });
 }

@@ -110,8 +110,10 @@ h2, h3 { font-size: var(--f-l); margin: 0; }
 .top nav, .tools { display: flex; flex-wrap: wrap; gap: 12px; }
 .top .btn { min-height: 42px; }
 .tools .btn { padding: 3px 9px; min-width: 42px; }
-.brand { display: flex; align-items: center; gap: 15px; }
+.top.wrap { width: min(1200px, 100% - 36px); }
+.brand { margin-right: auto; display: flex; align-items: center; gap: 15px; }
 .sitename { font-family: var(--pixel); font-size: 24px; color: var(--ink); text-decoration: none; -webkit-font-smoothing: none; }
+@media (max-width: 1236px) { .top nav { order: 3; width: 100%; } }
 @media (max-width: 720px) {
   .top { padding: 12px 0; gap: 12px; }
   .top nav { width: 100%; order: 3; display: grid; grid-template-columns: repeat(auto-fit, minmax(54px, 1fr)); gap: 9px; }

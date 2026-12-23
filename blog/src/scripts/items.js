@@ -12,4 +12,7 @@ export const ITEMS = [
   { id: 'lamprey', name: '八目鳗', en: 'Lamprey', text: '数了数，真眼睛只有两只，其他都是鳃孔。' },
   { id: 'bulb', name: '一盏窗灯', en: 'A lit window', text: '没有朝霞也没有晚霞，就自己开灯。' },
   { id: 'ticket', name: '返程车票', en: 'Return ticket', text: '字迹清楚，没有乱码，可以回家。' },
+  { id: 'bead', name: '玻璃珠', en: 'Glass bead', text: '五句誓言都在里面，对着光能看见。' },
+  { id: 'bouquet', name: '过河的花', en: 'Flowers across the stream', text: '一朵紫的、一朵红的、两朵黄的，一点没湿。' },
+  { id: 'square', name: '一小块黑', en: 'A bit of the black', text: '从门上掉下来的，对着它说话有回音。' },
 ];

@@ -5,8 +5,11 @@ import tuna from './scenes/tuna.js';
 import hole from './scenes/hole.js';
 import city from './scenes/city.js';
 import station from './scenes/station.js';
+import vow from './scenes/vow.js';
+import stream from './scenes/stream.js';
+import door from './scenes/door.js';
 
-const SCENES = { pier, tuna, hole, city, station };
+const SCENES = { pier, tuna, hole, city, station, vow, stream, door };
 const H = 96;
 
 export const rand = (a, b) => a + Math.random() * (b - a);
