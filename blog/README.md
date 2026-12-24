@@ -27,7 +27,9 @@ npm run dev
 | smilewei-blog | `blog` | `npm run build` | `npx wrangler deploy` | blog.shanmoew-denied.win |
 | smilewei-home | `home` | （留空） | `npx wrangler deploy` | shanmoew-denied.win |
 
-换域名要改：`astro.config.mjs` 的 `site`、`public/admin/config.yml` 的 `site_url`、`../home/index.html` 里的链接。
+现在的线上版本是手动部署的（在 `blog`、`home` 里各跑一次 `npx wrangler deploy`，`blog` 先 `npm run build`）。要让后台点保存就自动发布，得在 Cloudflare 里把两个项目按上表连到这个仓库。
+
+换域名要改：两个 `wrangler.jsonc` 的 `routes`、`astro.config.mjs` 的 `site`、`public/admin/config.yml` 的 `site_url`、`../home/index.html` 里的链接。
 
 ## 想改东西时去哪
 
