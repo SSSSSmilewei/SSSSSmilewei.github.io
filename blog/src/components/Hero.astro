@@ -1,0 +1,114 @@
+---
+import site from '../data/site.json';
+import avatars from '../data/avatars.json';
+import Icon from './Icon.astro';
+const { en = false } = Astro.props;
+const first = en ? 'Hi, you can call me Smilewei or Shanmeow!' : site.intro[0];
+const lines = [
+  ...(en ? [first, site.intro[1], 'Here is a paradise for those who are recovering from mental illness. Thank you for your visit.'] : site.intro).map((t) => ({ t })),
+  ...site.song.map((s) => ({ t: s.ja, sub: en ? '' : s.zh, ja: true })),
+];
+const scenes = [
+  { id: 'pier', icon: 'rod', zh: '栈桥', en: 'Pier' },
+  { id: 'tuna', icon: 'tuna', zh: '金枪鱼', en: 'Tuna', song: 'クロマグロがとんでくる', by: 'ころんば', url: 'https://www.youtube.com/watch?v=9-uLUor6J_k' },
+  { id: 'hole', icon: 'hole', zh: '八目鳗穴', en: 'Lamprey hole', song: 'ヤツメ穴', by: 'ころんば', url: 'https://www.youtube.com/watch?v=SvyHkbJ_WcM' },
+  { id: 'city', icon: 'city', zh: '没有朝霞', en: 'No sunrise', song: 'あさやけもゆうやけもないんだ', by: '夏毛', url: 'https://www.youtube.com/watch?v=ezME0Wy0OAE' },
+  { id: 'station', icon: 'train', zh: '如月车站', en: 'Kisaragi Station', song: 'きさらぎ駅', by: 'x0o0x_', url: 'https://www.youtube.com/watch?v=UxM5UgpXYM4' },
+  { id: 'vow', icon: 'veil', zh: '誓言', en: 'Vow', head: '无论疾病还是健康', headEn: 'In sickness and in health', from: '《Happy Sugar Life》', fromEn: 'Happy Sugar Life' },
+  { id: 'stream', icon: 'stream', zh: '溪流', en: 'Stream', head: '骗你的，我们不去看电影', headEn: "We're not going to the movies" },
+  { id: 'door', icon: 'door', zh: '黑门', en: 'Black door', head: "don't you wonder what's inside?", headEn: "don't you wonder what's inside?" },
+];
+---
+<section class="hero" data-lang={en ? 'en' : 'zh'} data-scene="pier">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="wrap title">
+    <h1 data-for="pier"><span>Saluton!</span><span>Mi estas Smilewei</span></h1>
+    {scenes.filter((s) => s.song).map((s) => (
+      <p class="song" data-for={s.id}><span class="px-m" lang="ja">{s.song}</span><a class="px" href={s.url}>{en ? `Inspired by ${s.by}'s song` : `灵感来自 ${s.by} 的歌，去听原曲`}</a></p>
+    ))}
+    {scenes.filter((s) => s.head).map((s) => (
+      <p class="song" data-for={s.id}><span class="px-m">{en ? s.headEn : s.head}</span>{s.from && <span class="px">{en ? `Inspired by ${s.fromEn}` : `灵感来自${s.from}`}</span>}</p>
+    ))}
+  </div>
+  <div class="wrap">
+    <div class="talk box">
+      <img class="avatar pixelated" src={avatars.avatars[0].image} width="144" height="144" alt={en ? 'Portrait of Smilewei' : '围笑的头像'} />
+      <div class="say">
+        <p class="px-m" id="line" aria-live="polite">{first}</p>
+        <p class="sub" id="line-sub"></p>
+      </div>
+      <div class="acts">
+        <div class="places" role="group" aria-label={en ? 'Places' : '换个地方'}>
+          {scenes.map((s) => <button class="btn box" type="button" data-scene-go={s.id} aria-pressed={s.id === 'pier'} aria-label={en ? s.en : s.zh} title={en ? s.en : s.zh}><Icon name={s.icon} /></button>)}
+        </div>
+        <div class="play">
+          <button class="btn box" type="button" id="next">{en ? 'Next' : '继续'} ▶</button>
+          <span id="extras"></span>
+          <button class="btn box main" type="button" id="act">{en ? 'Cast' : '抛竿'}</button>
+          <button class="btn box" type="button" id="sound" aria-pressed="false" aria-label={en ? 'Sound' : '声音'} title={en ? 'Sound' : '声音'}><Icon name="note" /></button>
+          <button class="btn box" type="button" data-open="basket" aria-label={en ? 'Collection' : '收藏'}><Icon name="basket" /><span id="count">0/15</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <dialog id="basket" class="box" aria-label={en ? 'Collection' : '收藏'}>
+    <div class="dialog-head"><span class="px-m">{en ? 'Collection' : '收藏'}</span><button class="btn box" type="button" data-close>{en ? 'Close' : '关闭'}</button></div>
+    <ul id="catches"></ul>
+  </dialog>
+  <script type="application/json" id="lines" set:html={JSON.stringify(lines).replaceAll('<', '\\u003c')} />
+</section>
+<script>import '../scripts/hero.js';</script>
+<style>
+  .hero { position: relative; }
+  #scene { display: block; width: 100%; height: 384px; image-rendering: pixelated; background: var(--shadow); touch-action: manipulation; }
+  .title { position: absolute; top: 42px; left: 0; right: 0; pointer-events: none; color: #17365e; }
+  .hero[data-tone='dark'] .title { color: #fff; }
+  .title h1 { font-size: var(--f-xxl); line-height: 1.25; }
+  .title span { display: block; }
+  .title a { color: inherit; pointer-events: auto; }
+  .song { margin: 0; width: fit-content; }
+  .hero:not([data-scene='pier']) [data-for='pier'],
+  .hero:not([data-scene='tuna']) [data-for='tuna'],
+  .hero:not([data-scene='hole']) [data-for='hole'],
+  .hero:not([data-scene='city']) [data-for='city'],
+  .hero:not([data-scene='station']) [data-for='station'],
+  .hero:not([data-scene='vow']) [data-for='vow'],
+  .hero:not([data-scene='stream']) [data-for='stream'],
+  .hero:not([data-scene='door']) [data-for='door'] { display: none; }
+  .talk { position: relative; display: grid; grid-template-columns: 144px 1fr; gap: 6px 24px; margin-top: -48px; padding: 18px; }
+  .talk > img { grid-row: 1 / 3; }
+  .say { min-height: 90px; }
+  .say p { margin: 0; }
+  .acts { display: flex; flex-wrap: wrap; gap: 15px; justify-content: space-between; }
+  .places, .play, #extras { display: flex; flex-wrap: wrap; gap: 12px; }
+  #extras:empty { display: none; }
+  .places .btn, #sound { padding: 3px 9px; }
+  .btn[aria-pressed='true'] { background: var(--pink-bg); }
+  .main { background: var(--hl); }
+  .hero:not([data-scene='pier']) #next { display: none; }
+  #catches { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  #catches :global(li) { display: grid; grid-template-columns: 60px 1fr; gap: 12px; align-items: center; padding: 12px; background: var(--well); line-height: 1.5; font-size: 14px; }
+  #catches :global(canvas) { image-rendering: pixelated; justify-self: center; }
+  #catches :global(.none canvas) { filter: brightness(0) opacity(.25); }
+  #catches :global(b) { display: block; font: var(--f-m) / 1.4 var(--pixel); -webkit-font-smoothing: none; }
+  @media (max-width: 720px) {
+    #scene { height: 288px; }
+    .title { position: static; }
+    .title h1 { position: absolute; top: 15px; font-size: 24px; }
+    /* 手机上画面窄，歌名挪到对话框下面 */
+    .song { position: absolute; bottom: -36px; color: var(--ink); }
+    .hero[data-tone='dark'] .song { color: var(--ink); }
+    .song .px-m { display: none; }
+    .song a { display: block; padding: 6px 0; }
+    .talk { grid-template-columns: 72px 1fr; gap: 12px 15px; margin-top: -30px; padding: 21px 15px 15px; }
+    .talk > img { width: 72px; height: 72px; grid-row: auto; }
+    .say { min-height: 102px; }
+    .say .sub { font-size: 14px; line-height: 1.6; }
+    .acts { grid-column: 1 / -1; gap: 15px; }
+    .places { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); }
+    .play { width: 100%; }
+    .play > .btn, #extras { flex: 1 1 auto; }
+    .play .btn { padding: 3px 9px; }
+    #extras .btn { flex: 1; min-width: 60px; }
+  }
+</style>

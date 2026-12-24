@@ -1,0 +1,15 @@
+---
+import data from '../../data/favorites.json';
+import Base from '../../layouts/Base.astro';
+const kinds = [...new Set(data.favorites.map((f) => f.kind))];
+---
+<Base title="安利列表" description="我不小众也不独特的品味">
+  <div class="wrap">
+    <div class="section-head"><h1>安利列表 <span class="sub">Favorataj</span></h1></div>
+    {kinds.map((k) => <section><h2>{k}</h2><ul>{data.favorites.filter((f) => f.kind === k).map((f) => <li class="card box"><h3><a href={f.url}>{f.name}</a></h3><p>{f.note}</p></li>)}</ul></section>)}
+  </div>
+</Base>
+<style>
+  section h2 { margin: 36px 0 18px; }
+  ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 27px; }
+</style>

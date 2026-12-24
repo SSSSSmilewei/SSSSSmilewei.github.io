@@ -1,0 +1,115 @@
+# 写作后台配置。文章存在 GitHub 仓库里，点发布就是往 main 提交一次。
+backend:
+  name: github
+  repo: SSSSSmilewei/SSSSSmilewei.github.io
+  branch: main
+
+site_url: https://blog.shanmoew-denied.win
+media_folder: blog/public/images/posts
+public_folder: /images/posts
+
+slug:
+  timezone: local
+
+output:
+  omit_empty_optional_fields: true
+
+collections:
+  - name: posts
+    label: 文章
+    folder: blog/src/content/posts
+    create: true
+    slug:
+      template: '{{year}}{{month}}{{day}}'
+      editable: [create]
+      hint: 这就是文章网址的最后一段，发布后不能再改
+      pattern: ['^[a-z0-9_-]+$', 只能用小写英文、数字、连字符和下划线]
+    sortable_fields: [date, title]
+    preview_path: 'posts/{{slug}}/'
+    fields:
+      - { name: title, label: 标题, widget: string }
+      - { name: date, label: 日期, widget: datetime, input_timezone: Asia/Shanghai, default: '{{now}}' }
+      - { name: summary, label: 摘要, widget: text, required: false }
+      - { name: tags, label: 标签, widget: list, required: false }
+      - { name: cover, label: 封面, widget: image, required: false }
+      - { name: author, label: 作者, widget: string, required: false, hint: 自己写的不用填 }
+      - { name: draft, label: 草稿（不发布）, widget: boolean, default: false, required: false }
+      - { name: body, label: 正文, widget: markdown }
+
+  - name: notes
+    label: 碎碎念
+    folder: blog/src/content/notes
+    create: true
+    slug: '{{year}}{{month}}{{day}}-{{hour}}{{minute}}{{second}}'
+    identifier_field: date
+    summary: '{{date}}'
+    fields:
+      - { name: date, label: 时间, widget: datetime, input_timezone: Asia/Shanghai, default: '{{now}}' }
+      - { name: body, label: 内容, widget: markdown }
+
+  - name: pages
+    label: 固定页面
+    folder: blog/src/content/pages
+    create: false
+    delete: false
+    fields:
+      - { name: title, label: 标题, widget: string }
+      - { name: summary, label: 摘要, widget: string, required: false }
+      - { name: lang, label: 语言, widget: hidden }
+      - { name: body, label: 正文, widget: markdown }
+
+  - name: data
+    label: 头像、照片墙、友链和安利
+    files:
+      - name: avatars
+        label: 头像
+        file: blog/src/data/avatars.json
+        fields:
+          - name: avatars
+            label: 头像（第一张是默认的）
+            widget: list
+            min: 1
+            summary: '{{name}}'
+            fields:
+              - { name: name, label: 名字, widget: string }
+              - { name: image, label: 图片, widget: image, hint: 最好是正方形 }
+      - name: photos
+        label: 照片墙
+        file: blog/src/data/photos.json
+        fields:
+          - name: photos
+            label: 照片
+            widget: list
+            summary: '{{kind}}：{{title}}'
+            fields:
+              - { name: kind, label: 挂在哪面墙, widget: select, options: [人设, 摄影], default: 人设 }
+              - { name: title, label: 标题, widget: string }
+              - { name: image, label: 图片, widget: image }
+              - { name: date, label: 时间, widget: string, required: false, hint: 随便写，比如 2025 夏 }
+              - { name: by, label: 画师或地点, widget: string, required: false }
+              - { name: note, label: 想说的话, widget: text, required: false }
+      - name: friends
+        label: 友链
+        file: blog/src/data/friends.json
+        fields:
+          - name: friends
+            label: 友链
+            widget: list
+            summary: '{{name}}'
+            fields:
+              - { name: name, label: 名字, widget: string }
+              - { name: url, label: 网址, widget: string }
+              - { name: motto, label: 一句话, widget: string }
+      - name: favorites
+        label: 安利列表
+        file: blog/src/data/favorites.json
+        fields:
+          - name: favorites
+            label: 安利
+            widget: list
+            summary: '{{name}}'
+            fields:
+              - { name: kind, label: 分类, widget: string }
+              - { name: name, label: 名字, widget: string }
+              - { name: url, label: 网址, widget: string }
+              - { name: note, label: 为什么推荐, widget: text }

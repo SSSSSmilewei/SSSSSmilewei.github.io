@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getPosts, getTags, tagSlug } from '../../lib';
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return (await getTags()).map(([tag]) => ({ params: { tag: tagSlug(tag) }, props: { tag, posts: posts.filter((p) => p.data.tags.includes(tag)) } }));
+}
+const { tag, posts } = Astro.props;
+---
+<Base title={`#${tag}`} description={`标签「${tag}」下的 ${posts.length} 篇文章`}><div class="wrap">
+  <div class="section-head"><h1>#{tag}</h1><a class="px" href="/tags/">全部标签</a></div>
+  <div class="cards">{posts.map((post) => <PostCard post={post} />)}</div></div></Base>

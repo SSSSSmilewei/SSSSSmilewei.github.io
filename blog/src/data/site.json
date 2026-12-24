@@ -1,0 +1,36 @@
+{
+  "title": ">·圍笑就是山貓貓·<",
+  "titleEn": ">·Smilewei is Shanmeow·<",
+  "description": "围笑（山猫猫）的博客。永持希望，保持圍笑。",
+  "since": 2021,
+  "intro": [
+    "你好呀，叫我围笑或者山猫猫就好！",
+    "Saluton, mi estas Smilewei!",
+    "这里是一个已愈精神病人的乐园，喜欢您来，也感谢您来到这里。",
+    "Ĉi tio estas paradizo por resaniĝintaj mensmalsanuloj. Ni bonvenigas vin kaj dankas vin pro via vizito."
+  ],
+  "motto": [
+    "永持希望，保持圍笑。",
+    "Always Hopeful and keep your Smilewei.",
+    "Ĉiam Esperplena kaj konservu vian Ridetowein."
+  ],
+  "song": [
+    { "ja": "あしたの ことは しっている", "zh": "明天的事情我也非常的知晓" },
+    { "ja": "イワシが つちから はえてくるんだ", "zh": "沙丁鱼从土里钻出向着远方跳" },
+    { "ja": "えきの ホームに あながあく", "zh": "车站的月台上开出了隧道" },
+    { "ja": "すのこが きえるんだ", "zh": "地板也跟着一并消失掉" },
+    { "ja": "きのうの きおくは きえたけど", "zh": "虽然昨天的记忆已经消逝了" },
+    { "ja": "きえたってことも よくわからないんだ", "zh": "但是何谓那“消逝”我也不能够明晰" },
+    { "ja": "そらの うえから ビルがたつ", "zh": "埋葬于青空里高楼的身影" },
+    { "ja": "めが みえなくなってきた", "zh": "已无法再映入我眼里" }
+  ],
+  "links": [
+    { "name": "GitHub", "url": "https://github.com/SSSSSmilewei" },
+    { "name": "Bilibili", "url": "https://space.bilibili.com/101670276" },
+    { "name": "Twitter", "url": "https://twitter.com/smilewei114514" },
+    { "name": "Telegram", "url": "https://t.me/smilewei114514" },
+    { "name": "Bluesky", "url": "https://bsky.app/profile/smilewei114514.bsky.social" },
+    { "name": "Discord", "url": "https://discord.gg/HS6VHGC6" },
+    { "name": "Email", "url": "mailto:sssssmilewei@gmail.com" }
+  ]
+}

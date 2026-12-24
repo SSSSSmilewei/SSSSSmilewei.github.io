@@ -1,0 +1,40 @@
+---
+// 页头左上角的头像：点开换一张，或者去照片墙
+import data from '../data/avatars.json';
+const { en = false } = Astro.props;
+const list = data.avatars;
+---
+<button class="me box" type="button" data-open="avatars" aria-label={en ? 'Change avatar, or visit the photo wall' : '换头像，或者去照片墙'} title={en ? 'Avatar' : '换头像'}>
+  <img class="avatar pixelated" src={list[0].image} width="72" height="72" alt="" />
+</button>
+<script is:inline define:vars={{ images: list.map((a) => a.image) }}>
+  // 上次选的头像，趁还没画出来先换上
+  window.__setAvatar = (src) => {
+    if (!images.includes(src)) src = images[0];
+    document.querySelectorAll('.avatar').forEach((img) => {
+      // 小图是像素画，放大要留住锯齿
+      img.onload = () => img.classList.toggle('pixelated', img.naturalWidth <= 144);
+      if (img.getAttribute('src') !== src) img.src = src;
+    });
+    document.querySelectorAll('[data-avatar]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.avatar === src));
+  };
+  try { window.__setAvatar(localStorage.getItem('avatar')); } catch { /* 存不了就用第一张 */ }
+</script>
+<dialog id="avatars" class="box" aria-label={en ? 'Avatar' : '头像'}>
+  <div class="dialog-head"><span class="px-m">{en ? 'Pick a Smilewei' : '今天想看哪个围笑'}</span><button class="btn box" type="button" data-close>{en ? 'Close' : '关闭'}</button></div>
+  <ul>
+    {list.map((a, i) => <li><button class="box" type="button" data-avatar={a.image} aria-pressed={i === 0} aria-label={a.name}><img src={a.image} width="120" height="120" alt="" loading="lazy" /><span class="px-m">{a.name}</span></button></li>)}
+  </ul>
+  <a class="btn box wall" href="/photos/">{en ? 'Photo wall' : '去照片墙'} →</a>
+</dialog>
+<style>
+  .me { flex: none; width: 72px; height: 72px; padding: 0; border: 0; overflow: visible; }
+  .me img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .me:hover { background: var(--pink-bg); }
+  .me:hover img { opacity: .85; }
+  ul { list-style: none; margin: 0 0 27px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(126px, 1fr)); gap: 21px; }
+  li button { display: block; width: calc(100% - 6px); padding: 9px; border: 0; color: var(--ink); }
+  li button:hover, li button[aria-pressed='true'] { background: var(--pink-bg); }
+  li img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; margin-bottom: 6px; }
+  @media (max-width: 720px) { .me { width: 48px; height: 48px; } ul { grid-template-columns: 1fr 1fr; } }
+</style>

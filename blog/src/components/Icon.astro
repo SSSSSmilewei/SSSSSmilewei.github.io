@@ -1,0 +1,8 @@
+---
+const { name } = Astro.props;
+---
+<span class="icon" aria-hidden="true" style={`--day:url(/images/icon-${name}.png);--night:url(/images/icon-${name}-night.png)`}></span>
+<style is:global>
+  .icon { background: var(--day) 0 0 / 24px; }
+  :root[data-theme='night'] .icon { background-image: var(--night); }
+</style>

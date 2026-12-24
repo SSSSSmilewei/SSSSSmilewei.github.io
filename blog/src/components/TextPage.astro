@@ -1,0 +1,12 @@
+---
+import { getEntry, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+const { id, alternate } = Astro.props;
+const entry = await getEntry('pages', id);
+if (!entry) throw new Error(`缺少页面内容：src/content/pages/${id}.md`);
+const { Content } = await render(entry);
+---
+<Base title={entry.data.title} description={entry.data.summary} lang={entry.data.lang} alternate={alternate}>
+  <div class="wrap narrow"><article class="article box"><header><h1>{entry.data.title}</h1></header><div class="prose"><Content /></div><slot /></article></div>
+</Base>
+<style>.narrow { max-width: 840px; }</style>

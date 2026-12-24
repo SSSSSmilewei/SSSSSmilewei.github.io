@@ -1,0 +1,48 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { countWords, formatDate, getPosts, plain, readMinutes, tagUrl } from '../../lib';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post, i) => ({ params: { slug: post.id }, props: { post, newer: posts[i - 1], older: posts[i + 1] } }));
+}
+const { post, newer, older } = Astro.props;
+const { title, date, author, summary, tags, cover } = post.data;
+const { Content, headings } = await render(post);
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const words = countWords(post.body);
+---
+<Base title={title} description={summary ?? plain(post.body).slice(0, 120)} type="article" image={cover}>
+  <div class="swim" aria-hidden="true"><i></i><img src="/images/fish-right.png" alt="" /></div>
+  <div class:list={['wrap', { 'article-layout': toc.length > 1 }]}>
+    <article class="article box">
+      <header>
+        <h1>{title}</h1>
+        <div class="meta">
+          <span>@{author ?? 'Smilewei'}</span>
+          <time datetime={date.toISOString()}>{formatDate(date)}</time>
+          <span>{words.toLocaleString('zh-CN')} 字，约 {readMinutes(words)} 分钟</span>
+        </div>
+        <ul class="chips">{tags.map((t) => <li><a class="chip" href={tagUrl(t)}>#{t}</a></li>)}</ul>
+      </header>
+      {toc.length > 1 && <details class="toc-m toc-list"><summary class="px-m">目录</summary><ol>{toc.map((h) => <li class={`d${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol></details>}
+      <div class="prose">
+        {cover && <img class="hero-cover" src={cover} alt="封面" referrerpolicy="no-referrer" />}
+        <Content />
+      </div>
+      <nav class="pager" aria-label="上一篇和下一篇">
+        {older && <a class="box" href={`/posts/${older.id}/`}><span class="px sub">← 上一篇</span><br />{older.data.title}</a>}
+        {newer && <a class="box next" href={`/posts/${newer.id}/`}><span class="px sub">下一篇 →</span><br />{newer.data.title}</a>}
+      </nav>
+    </article>
+    {toc.length > 1 && <nav class="toc box" aria-label="目录"><span class="px-m">目录</span><ol>{toc.map((h) => <li class={`d${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol></nav>}
+  </div>
+  <dialog id="zoom" class="box" aria-label="查看大图"><img alt="" /></dialog>
+</Base>
+<script>import '../../scripts/article.js';</script>
+<style is:global>
+  .toc-m ol { list-style: none; padding: 0; margin: 9px 0 0; }
+  .toc-m a { display: block; padding: 6px 0; text-decoration: none; }
+  .toc-m .d3 a { padding-left: 15px; }
+</style>

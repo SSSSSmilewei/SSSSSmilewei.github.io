@@ -1,0 +1,92 @@
+---
+import '../styles/fonts.css';
+import '../styles/global.css';
+import site from '../data/site.json';
+import Avatar from '../components/Avatar.astro';
+import Icon from '../components/Icon.astro';
+import { getNotes } from '../lib';
+
+interface Props { title?: string; description?: string; lang?: 'zh' | 'en'; image?: string; type?: string; alternate?: string; noindex?: boolean }
+const { title, description = site.description, lang = 'zh', image = '/images/og.png', type = 'website', alternate, noindex } = Astro.props;
+const en = lang === 'en';
+const siteName = en ? site.titleEn : site.title;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const hasNotes = (await getNotes()).length > 0;
+const nav = en
+  ? [['/en-us/', 'Home'], ['/en-us/posts/introduction/', 'About'], ['/en-us/posts/friends/', 'Friends'], ['/en-us/posts/contact/', 'Contact']]
+  : [['/', '首页'], ['/posts/', '文章'], ...(hasNotes ? [['/notes/', '碎碎念']] : []), ['/posts/favorite/', '安利'], ['/posts/friends/', '友链'], ['/posts/introduction/', '关于']];
+const path = Astro.url.pathname;
+---
+<!doctype html>
+<html lang={en ? 'en' : 'zh-CN'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title ? `${title} | ${siteName}` : siteName}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {alternate && <link rel="alternate" hreflang={en ? 'zh-CN' : 'en'} href={new URL(alternate, Astro.site)} />}
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="alternate" type="application/rss+xml" title={site.title} href="/index.xml" />
+    <meta property="og:title" content={title ?? siteName} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(image, Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href="/fonts/mizu-pixel-00.woff2" as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      // 首屏前定好主题和字体，避免闪一下。没手动选过时：系统深色或天黑了，就用夜晚
+      (() => {
+        let s = {};
+        try { s = localStorage; } catch {}
+        const d = document.documentElement.dataset, h = new Date().getHours();
+        d.theme = s['theme'] || (matchMedia('(prefers-color-scheme: dark)').matches || h >= 19 || h < 6 ? 'night' : 'day');
+        d.font = s['font'] || 'sans';
+        // 外站图片加载失败时直接收起来，不露出破图标
+        addEventListener('error', (e) => {
+          if (e.target.tagName !== 'IMG') return;
+          e.target.closest('.has-cover')?.classList.remove('has-cover');
+          e.target.remove();
+        }, true);
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">{en ? 'Skip to content' : '跳到正文'}</a>
+    <header class="wrap top">
+      <div class="brand"><Avatar en={en} /><a class="sitename" href={en ? '/en-us/' : '/'}>{siteName}</a></div>
+      <nav aria-label={en ? 'Main' : '主导航'}>
+        {nav.map(([href, label]) => <a class="btn box" href={href} aria-current={path === href ? 'page' : undefined}>{label}</a>)}
+      </nav>
+      <div class="tools">
+        {!en && <button class="btn box" type="button" data-open="search" aria-label="搜索" title="搜索（按 /）"><Icon name="search" /></button>}
+        <button class="btn box" type="button" id="theme" aria-label={en ? 'Toggle day / night' : '切换白天和夜晚'} title={en ? 'Day / night' : '白天 / 夜晚'}><span class="when-day"><Icon name="sun" /></span><span class="when-night"><Icon name="moon" /></span></button>
+        <button class="btn box" type="button" id="font" aria-label={en ? 'Toggle pixel font for body text' : '正文切换像素字'} title={en ? 'Pixel body font' : '正文像素字'}><Icon name="font" /></button>
+        {!en && <button class="btn box" type="button" id="trad" title="简体 / 繁體">繁</button>}
+        <a class="btn box" href={alternate ?? (en ? '/' : '/en-us/')} hreflang={en ? 'zh-CN' : 'en'} title={en ? '中文' : 'English'}>{en ? '中' : 'En'}</a>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="foot">
+      <div class="wrap">
+        <p class="px-m">{site.motto[en ? 1 : 0]}</p>
+        <p class="px">© {site.since}-{new Date().getFullYear()} Smilewei</p>
+        <p class="px"><a href="https://icp.gov.moe/?keyword=20263642">萌ICP备20263642号</a>　<a href="/index.xml">RSS</a>　<a href="https://astro.build/">Astro</a></p>
+      </div>
+    </footer>
+    {!en && (
+      <dialog id="search" class="box" aria-label="搜索">
+        <div class="dialog-head"><span class="px-m">搜索</span><button class="btn box" type="button" data-close>关闭</button></div>
+        <input class="field" type="search" placeholder="搜标题、标签、正文" aria-label="搜索文章" autocomplete="off" />
+        <ul class="results" aria-live="polite"></ul>
+      </dialog>
+    )}
+    <script>import '../scripts/ui.js';</script>
+  </body>
+</html>
+<style>
+  :global(:root[data-theme='night']) .when-day, :global(:root:not([data-theme='night'])) .when-night { display: none; }
+  .when-day, .when-night { display: flex; }
+</style>

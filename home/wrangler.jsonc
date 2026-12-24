@@ -1,0 +1,6 @@
+{
+  "name": "smilewei-home",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "." },
+  "routes": [{ "pattern": "shanmoew-denied.win", "custom_domain": true }]
+}
