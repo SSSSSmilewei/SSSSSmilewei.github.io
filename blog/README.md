@@ -3,6 +3,13 @@
 `blog.shanmoew-denied.win` 的源码。Astro 生成静态页面，Sveltia CMS 当写作后台，放在 Cloudflare 上。
 根域名那一页纯 HTML 在 [`../home`](../home)。
 
+## 待办
+
+现在还不是最终版。
+
+- [ ] 导出 QQ 聊天记录和 QQ 空间的内容，用里面的信息进一步完善文章。
+- [ ] 还有一些字需要小优化，继续修。
+
 ## 写文章
 
 打开 `/admin/`，手机电脑都行。第一次用 GitHub 访问令牌登录（Sign In Using Access Token），之后点保存就是发布，大约一两分钟后生效。
