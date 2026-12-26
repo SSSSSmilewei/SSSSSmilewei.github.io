@@ -1,0 +1,12 @@
+---
+// 归档的两类：文章、猫爪印
+import { NOTES, getNotes, getPosts } from '../lib';
+const { info } = Astro.props;
+const posts = (await getPosts()).length, notes = (await getNotes()).length, inNotes = Astro.url.pathname.startsWith('/notes');
+---
+<div class="section-head"><h1>归档</h1><span class="px sub">{info}</span></div>
+<nav class="kinds" aria-label="归档分类">
+  <a class="btn box" href="/posts/" aria-current={inNotes ? undefined : 'page'}>文章 {posts}</a>
+  <a class="btn box" href="/notes/" aria-current={inNotes ? 'page' : undefined}>{NOTES} {notes}</a>
+</nav>
+<style>.kinds { display: flex; flex-wrap: wrap; gap: 15px; margin-bottom: 24px; }</style>

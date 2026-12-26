@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import ArchiveHead from '../../components/ArchiveHead.astro';
 import { countWords, formatDate, getPosts, getTags, tagUrl } from '../../lib';
 const posts = await getPosts();
 const tags = await getTags();
@@ -9,7 +10,7 @@ const years = [...new Set(posts.map((p) => year(p.data.date)))];
 ---
 <Base title="归档" description={`全部 ${posts.length} 篇文章`}>
   <div class="wrap">
-    <div class="section-head"><h1>归档</h1><span class="px sub">{posts.length} 篇，共 {words.toLocaleString('zh-CN')} 字</span></div>
+    <ArchiveHead info={`${posts.length} 篇，共 ${words.toLocaleString('zh-CN')} 字`} />
     <ul class="chips">{tags.map(([t, n]) => <li><a class="chip" href={tagUrl(t)}>#{t} {n}</a></li>)}</ul>
     {years.map((y) => <section>
       <h2>{y}</h2>

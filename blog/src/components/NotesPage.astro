@@ -1,0 +1,29 @@
+---
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import ArchiveHead from './ArchiveHead.astro';
+import { NOTES, getMonths } from '../lib';
+const { month } = Astro.props;
+const months = await getMonths(), now = month ?? months[0]?.[0];
+const total = months.reduce((a, [, l]) => a + l.length, 0);
+const list = await Promise.all((months.find(([m]) => m === now)?.[1] ?? []).map(async (n) => ({ id: n.id, ...n.data, Content: (await render(n)).Content })));
+const url = (m: string) => (m === months[0][0] ? '/notes/' : `/notes/${m}/`);
+const time = (d: Date) => new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(d).replace('/', '.');
+---
+<Base title={month ? `${NOTES} ${month}` : NOTES} description="推文、聊天记录、空间说说，随口说的都存在这里" noindex={!total}><div class="wrap">
+  <ArchiveHead info={`${NOTES}：随口说的话都存在这里`} />
+  {!total && <p>还没有写过，等第一条。</p>}
+  <ul class="chips months">{months.map(([m, l]) => <li><a class="chip" href={url(m)} aria-current={m === now ? 'page' : undefined}>{m.replace('-', '.')}（{l.length}）</a></li>)}</ul>
+  <div class="notes">{list.map(({ id, date, source, refs, pics, Content }) => <article class="box" id={id}>
+    <div class="bar"><b><time datetime={date.toISOString()}>{time(date)}</time></b>{source && <a href={source} rel="noopener">原推{pics ? `（有 ${pics} 张图）` : ''}</a>}</div>
+    <div class="prose"><Content /></div>
+    {refs.length > 0 && <p class="refs px">{refs.map((r) => <a href={r.url} rel="nofollow noopener">{r.label}</a>)}</p>}
+  </article>)}</div></div></Base>
+<style>
+  .months { margin-bottom: 30px; } .months a[aria-current] { background: var(--pink-bg); color: var(--ink); }
+  .notes { display: grid; gap: 21px; max-width: 720px; margin-inline: auto; }
+  .notes .prose { padding: 15px 21px; font-size: 17px; line-height: 1.8; text-align: start; }
+  .notes .prose :global(p) { margin-bottom: .8em; } .notes .prose > :global(:last-child) { margin-bottom: 0; }
+  .refs { display: flex; flex-wrap: wrap; gap: 6px 15px; margin: 0; padding: 0 21px 15px; }
+  @media (max-width: 640px) { .notes .prose { padding: 12px 15px; } .refs { padding: 0 15px 12px; } }
+</style>

@@ -28,8 +28,8 @@ const pages = defineCollection({
 
 const notes = defineCollection({
   loader: md('notes'),
-  // source：从别处搬来的，写原文地址
-  schema: z.object({ date: z.coerce.date(), tags, source: optional }),
+  // source：原文地址；refs：当时引用或回复的是哪一条；pics：原文带了几张图（图没搬过来）
+  schema: z.object({ date: z.coerce.date(), tags, source: optional, pics: z.number().nullish(), refs: z.array(z.object({ label: z.string(), url: z.string() })).nullish().transform((v) => v ?? []) }),
 });
 
 export const collections = { posts, pages, notes };

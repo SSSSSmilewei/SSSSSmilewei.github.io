@@ -13,8 +13,8 @@ export default function reading() {
     const at = kids.findIndex((n) => n.type === 'heading');
     if (at >= 0 && kids[at].depth === 1 && text(kids[at]).trim() === title) kids.splice(at, 1);
 
-    // 短句多但不是歌词的文章，在开头写 verse: false 就不收
-    if (file.data.astro?.frontmatter?.verse === false) return;
+    // 碎话本来就是一行一行的，照原样
+    if (file.path?.includes('/content/notes/')) return;
 
     const out = [];
     for (let i = 0; i < kids.length;) {
