@@ -23,7 +23,7 @@ const serif = (w) => [...from('noto-serif-sc', ['latin', 'chinese-simplified', '
 const families = [
   { name: 'Blog Pixel', slug: 'pixel', weight: 400, files: from('fusion-pixel-12px-proportional-sc', ['latin', 'extra'], 400) },
   { name: 'Blog Serif', slug: 'serif', weight: 400, files: serif(400) },
-  { name: 'Blog Serif', slug: 'serif-bold', weight: 700, files: serif(700) },
+  { name: 'Blog Serif', slug: 'serif-bold', weight: 600, files: serif(600) } // 600 比 700 轻，中文加粗不会糊成一团,
 ];
 // 内容没变就不用重新裁（改一次样式就等十几秒太烦）
 const stamp = createHash('sha256').update(JSON.stringify(chars) + readFileSync(new URL(import.meta.url)) + readFileSync(`${root}package-lock.json`)).digest('hex');

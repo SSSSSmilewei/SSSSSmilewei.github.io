@@ -40,6 +40,7 @@ npm test       # 评论后端的测试
 | 颜色、字号 | `src/styles/global.css` 开头 |
 | 玻璃（页头、按钮、目录） | `src/styles/glass.css` |
 | 字体 | `scripts/build-fonts.mjs` |
+| 文章排版（行宽、行距、歌词） | `src/styles/global.css` 的 `.prose`；歌词收成一块由 `src/remark-reading.mjs` 做，连着六行以上、一行一段就算 |
 | 像素画 | `src/scripts/sprites.js`，改完跑 `node scripts/build-sprites.mjs` |
 | 头像 | `public/images/avatar-pixel.png` |
 | 首页横幅（背景、人和猫）和小剧场 `/play/`（有角色和字） | `src/scripts/scenes/`，一个场景一个文件；她说的话在 `src/components/Theatre.astro` |

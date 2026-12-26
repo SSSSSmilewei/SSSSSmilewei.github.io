@@ -18,9 +18,9 @@ const words = countWords(post.body);
   <div class="swim" aria-hidden="true"><i></i><img src="/images/fish-right.png" alt="" /></div>
   <div class:list={['wrap', { 'article-layout': toc.length > 1 }]}>
     <article class="article box">
-      <div class="bar"><b><time datetime={date.toISOString()}>{formatDate(date)}</time></b><span>@{author ?? 'Smilewei'}</span><span>{words.toLocaleString('zh-CN')} 字，约 {readMinutes(words)} 分钟</span></div>
       <header>
         <h1>{title}</h1>
+        <p class="meta"><time datetime={date.toISOString()}>{formatDate(date)}</time><span>@{author ?? 'Smilewei'}</span><span>{words.toLocaleString('zh-CN')} 字，约 {readMinutes(words)} 分钟</span></p>
         {tags.length > 0 && <ul class="chips">{tags.map((t) => <li><a class="chip" href={tagUrl(t)}>#{t}</a></li>)}</ul>}
       </header>
       {toc.length > 1 && <details class="toc-m toc-list"><summary class="px-m">目录</summary><ol>{toc.map((h) => <li class={`d${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol></details>}

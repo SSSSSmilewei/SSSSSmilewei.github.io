@@ -15,6 +15,7 @@
   --shadow: #6eaad6;
   --ink: #17365e;
   --sub: #45658c;
+  --text: #1b2b42; /* 正文比界面文字更接近黑，宋体笔画细，太蓝会发虚 */
   --link: #1c59a4;
   --pink: #c22b8e;
   --pink-bg: #ffd9f0;
@@ -56,6 +57,7 @@
   --shadow: #2c5a8f;
   --ink: #e3f1ff;
   --sub: #a9c6e4;
+  --text: #d9e5f2;
   --link: #9fd6ff;
   --pink: #ff9ddb;
   --pink-bg: #55305f;
@@ -76,14 +78,14 @@ body {
 a { color: var(--link); text-decoration: none; }
 a:hover { color: var(--pink); }
 /* 文字里的链接：一小块缺角的像素底色，指上去整块反过来。换行时每一行都是完整的一块 */
-p a:not([class]), .prose a:not([class]), .foot a, .section-head > a {
+p a:not([class]), .foot a, .section-head > a {
   --tag: color-mix(in srgb, var(--shadow) 34%, transparent);
   margin-inline: 3px; padding: 1px 4px; background: var(--tag); box-shadow: 6px 0 0 -3px var(--tag), -6px 0 0 -3px var(--tag);
   -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
 /* 只靠底色分不清是不是链接，再加一道线 */
-p a:not([class]), .prose a:not([class]) { text-decoration: underline 2px; text-underline-offset: 4px; }
-p a:not([class]):hover, .prose a:not([class]):hover, .foot a:hover, .section-head > a:hover { --tag: var(--line); color: var(--paper); }
+p a:not([class]) { text-decoration: underline 2px; text-underline-offset: 4px; }
+p a:not([class]):hover, .foot a:hover, .section-head > a:hover { --tag: var(--line); color: var(--paper); }
 .section-head > a { --tag: var(--paper); }
 a, button, summary, label { cursor: url(/images/pointer.png) 12 3, pointer; }
 img { max-width: 100%; height: auto; image-rendering: auto; }
@@ -218,11 +220,14 @@ html.away .top { padding-bottom: 84px; }
 }
 
 /* 文章 */
-.article > :not(.bar) { margin-inline: clamp(18px, 5vw, 60px); }
+.article { padding-inline: clamp(18px, 5vw, 60px); }
+.wrap:not(.article-layout) > .article { max-width: 828px; margin-inline: auto; } /* 没有目录的文章也别太宽 */
 .article { padding-bottom: 48px; }
 .article > header { padding-top: 33px; }
-.article > header { margin-bottom: 30px; padding-bottom: 21px; border-bottom: 3px dashed var(--shadow); }
-.article > header .meta, .article > header .chips { margin-top: 12px; }
+.article > header { margin-bottom: 36px; padding-bottom: 24px; border-bottom: 3px dashed var(--shadow); }
+
+.article > header .meta { margin-top: 15px; }
+.article > header .chips { margin-top: 12px; }
 .article-layout { display: grid; grid-template-columns: minmax(0, 1fr) 216px; gap: 36px; align-items: start; }
 .toc { position: sticky; top: 90px; padding: 0; max-height: calc(100vh - 114px); overflow: auto; }
 .toc ol { list-style: none; margin: 0; padding: 9px 18px 12px; }
@@ -235,40 +240,69 @@ html.away .top { padding-bottom: 84px; }
   .article-layout > .toc { display: none; }
   .toc-m { display: block; }
 }
-.prose { font: 18px / 1.9 var(--serif); -webkit-font-smoothing: auto; }
+/* 正文。参照中文排版的惯例：一行三十几个字、两端对齐、段间空半行多；汉字没有斜体；
+   加粗只加重不变色，蓝色加下划线的才是链接 */
+.prose {
+  font: 18px / 1.9 var(--serif); color: var(--text); -webkit-font-smoothing: auto;
+  text-align: justify; line-break: strict; overflow-wrap: break-word; text-autospace: normal; hanging-punctuation: allow-end;
+}
+.prose:lang(en), .prose :lang(en) { text-align: start; }
+.article .prose, .article > :is(header, .toc-m, .pager, .talks) { max-width: 684px; margin-inline: auto; } /* 38 个字 */
 .prose > :first-child { margin-top: 0; }
-.prose h2, .prose h3, .prose h4 { margin: 2em 0 .7em; }
-.prose h2::before { content: ''; display: inline-block; width: 24px; height: 24px; margin-right: 9px; vertical-align: -3px; background: url(/images/flower.png) 0 0 / 24px; image-rendering: pixelated; }
-.prose h3, .prose h4 { color: var(--link); }
-.prose p { margin: 0 0 1.1em; }
-.prose strong { font-weight: 700; color: var(--link); }
-.prose ul { list-style: none; padding-left: 30px; }
+.prose p { margin: 0 0 1.2em; }
+.prose h1, .prose h2, .prose h3, .prose h4 { color: var(--ink); line-height: 1.5; text-align: start; }
+.prose h1, .prose h2 { position: relative; margin: 2.4em 0 .9em; padding-left: 33px; font-size: var(--f-l); }
+.prose :is(h1, h2)::before { content: ''; position: absolute; left: 0; top: calc(.75em - 12px); width: 24px; height: 24px; background: url(/images/flower.png) 0 0 / 24px; image-rendering: pixelated; }
+.prose h3, .prose h4 { margin: 2em 0 .7em; font-size: var(--f-m); }
+.prose :is(h1, h2) + :is(h3, h4) { margin-top: 1.2em; }
+/* 地方够宽时小花挂到左边空白里，小标题和正文左边对齐 */
+@media (min-width: 1001px) { .article .prose :is(h1, h2) { padding-left: 0; } .article .prose :is(h1, h2)::before { left: -36px; } }
+.prose strong, .prose b, .prose th { font-weight: 600; }
+.prose em { font-style: normal; color: var(--sub); } /* 汉字的斜体是硬掰斜的，改成淡一点的颜色，读作旁白 */
+.prose:lang(en) em, .prose :lang(en) em { font-style: italic; }
+.prose a:not([class]) {
+  margin: 0; padding: 0; background: none; box-shadow: none; color: var(--link);
+  text-decoration: underline 1px; text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); text-underline-offset: 5px;
+}
+.prose a:not([class]):hover { background: none; color: var(--pink); text-decoration: underline 2px; }
+.prose ul, .prose ol { margin: 0 0 1.2em; padding-left: 27px; }
+.prose ul { list-style: none; }
+.prose li { margin: .4em 0; }
+.prose li > p { margin: 0 0 .4em; }
+.prose li > :is(ul, ol) { margin: .4em 0; }
 .prose ul > li { position: relative; }
-.prose ul > li::before { content: ''; position: absolute; left: -24px; top: .6em; width: 12px; height: 12px; background: url(/images/flower.png); image-rendering: pixelated; }
+.prose ul > li::before { content: ''; position: absolute; left: -24px; top: calc(.95em - 6px); width: 12px; height: 12px; background: url(/images/flower.png); image-rendering: pixelated; }
 .prose ul > li:has(> input)::before { display: none; }
-.prose hr { height: 12px; margin: 36px 0; border: 0; background: url(/images/flower.png) center / 12px 12px no-repeat, linear-gradient(90deg, var(--shadow) 6px, transparent 6px) 0 50% / 12px 3px repeat-x; }
-.prose blockquote { margin: 1.5em 0; padding: 12px 21px; background: var(--well); box-shadow: -6px 0 var(--shadow); }
+/* 换场的小花。后面紧跟小标题时小标题自己就够隔开了，不再画一道 */
+.prose hr { width: 132px; height: 12px; margin: 2.4em auto; border: 0; background: url(/images/flower.png) center / 12px 12px no-repeat, linear-gradient(90deg, var(--shadow) 6px, transparent 6px) 0 50% / 12px 3px repeat-x; }
+.prose hr:has(+ :is(h1, h2, h3, hr)), .prose hr:last-child { display: none; }
+.prose blockquote { margin: 1.5em 0; padding: 12px 21px; background: var(--well); box-shadow: inset 6px 0 var(--shadow); padding-left: 27px; }
 .prose blockquote > :last-child { margin-bottom: 0; }
-.prose img { display: block; margin: 24px auto; cursor: zoom-in; }
-.prose :not(pre) > code { padding: 2px 6px; background: var(--well); font: .88em var(--mono); }
-.prose table { display: block; overflow-x: auto; border-collapse: collapse; margin: 24px 0; }
-.prose th, .prose td { padding: 6px 12px; border: 2px solid var(--shadow); text-align: left; }
+/* 歌词和诗，由 remark-reading.mjs 收成一块 */
+.prose .verse { margin: 1.5em 0; padding-left: 24px; border-left: 3px solid var(--well); line-height: 1.8; text-align: start; }
+.prose .verse p { margin: 0; padding-left: 2em; text-indent: -2em; } /* 一行太长折下来时往里缩，看得出还是同一句 */
+.prose .verse .stanza { margin-top: 1.4em; }
+.prose img { display: block; margin: 30px auto; cursor: zoom-in; }
+.prose :not(pre) > code { padding: 2px 6px; background: var(--well); font: .86em var(--mono); }
+.prose table { display: block; font-size: 16px; line-height: 1.7; overflow-x: auto; border-collapse: collapse; margin: 24px 0; }
+.prose th, .prose td { min-width: 5.5em; padding: 6px 12px; border: 2px solid var(--shadow); text-align: left; }
 .prose th { background: var(--well); }
 .prose pre { position: relative; margin: 24px 0; padding: 18px; overflow-x: auto; background: var(--code) !important; font: 15px/1.7 var(--mono); border: 2px solid var(--line); }
 .astro-code, .astro-code span { color: var(--shiki-light); }
 :root[data-theme='night'] .astro-code, :root[data-theme='night'] .astro-code span { color: var(--shiki-dark); }
 .codewrap { position: relative; }
 .copy { position: absolute; right: 9px; top: 9px; border: 0; z-index: 1; }
-.hero-cover { display: block; max-height: 420px; width: auto; margin: 0 auto 30px; cursor: zoom-in; }
-.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 36px; }
+.prose .hero-cover { display: block; max-height: 420px; width: auto; margin: 0 auto 36px; cursor: zoom-in; }
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 60px; }
 .pager a { padding: 15px 18px; color: var(--ink); text-decoration: none; }
 .pager .next { text-align: right; }
 @media (max-width: 560px) { .pager { grid-template-columns: 1fr; } .pager .next { grid-column: 1; } }
 
 @media (max-width: 720px) {
-  /* 日期、作者、字数各自不断开，放不下就整项换行 */
-  .article > .bar { flex-wrap: wrap; gap: 3px 9px; font-size: 12px; }
-  .article > .bar > * { white-space: nowrap; }
+  /* 手机上文章铺满屏幕，左右的边框和投影省下来给字：一行能多放三四个字 */
+  .article-layout, .wrap:has(> .article) { width: 100%; }
+  .article.box { padding-inline: 20px; border-inline: 0; box-shadow: none; }
+  .prose { font-size: 17px; line-height: 1.85; text-align: start; } /* 一行字少，两端对齐碰上长英文会拉得很稀 */
   /* 给「复制」按钮留一行，不压在代码上 */
   .codewrap pre { padding-top: 48px; }
 }
