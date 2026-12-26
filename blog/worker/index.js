@@ -25,8 +25,8 @@ const cookie = (req, name) => (req.headers.get('Cookie') ?? '').split(/;\s*/).fi
 const bake = (name, value, age) => `${name}=${value}; Path=/; Max-Age=${age}; HttpOnly; Secure; SameSite=Lax`;
 
 // ---- 登录 ----
-// 只允许回到本站的路径
-const safePath = (to) => { try { const u = new URL(to, 'https://x.invalid'); return u.origin === 'https://x.invalid' ? u.pathname : '/'; } catch { return '/'; } };
+// 只允许回到本站的路径。开头连着两个斜杠会被浏览器当成别的网站，所以压成一个
+const safePath = (to) => { try { const u = new URL(to, 'https://x.invalid'); return u.origin === 'https://x.invalid' ? u.pathname.replace(/^\/+/, '/') : '/'; } catch { return '/'; } };
 
 async function login(req, env, url) {
   const state = await seal(env, { kind: 'state', n: crypto.randomUUID(), to: safePath(url.searchParams.get('to') ?? '/'), exp: Date.now() + 6e5 });
