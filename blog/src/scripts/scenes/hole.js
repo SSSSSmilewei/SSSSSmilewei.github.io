@@ -1,55 +1,59 @@
-// 八目鳗穴：公园里没见过的洞。方框套到白框上的那一下按，按中八次就到底
-import { PAL } from '../sprites.js';
+// ヤツメ穴：全黑。方块按节拍换样子，地面的线一格格亮过去，偶尔头顶有一串灯。点哪里，八目鳗就游到哪里
+import { hash, rand } from '../util.js';
 
-const GOAL = 8, FRAME = 36;
+const CY = 39, CELL = 8;
 
 export default function hole(env) {
-  const { rect, paint, ctx } = env;
-  let playing = false, depth = 0, size = 4, flash = 0, shake = 0, out = 0;
-  const NOTES = [262, 294, 330, 392, 440, 523, 587, 659];
+  const { rect } = env;
+  let eels = [], waves = [];
+  const cx = () => Math.round(env.W * (env.W < 220 ? 0.5 : 0.72));
+  const ring = (c, x, y, h, t = 1) => { rect(c, x - h, y - h, h * 2, t); rect(c, x - h, y + h - t, h * 2, t); rect(c, x - h, y - h, t, h * 2); rect(c, x + h - t, y - h, t, h * 2); };
+  const swim = (to) => eels.push({ x: cx(), y: CY, dx: to.x < cx() ? -1 : 1, to, t: 0 });
 
-  const center = () => ({ cx: Math.round(env.W * (env.W < 220 ? 0.5 : 0.62)) + (shake ? (shake % 2 ? 2 : -2) : 0), cy: 42 });
-  const square = (c, cx, cy, s, t) => { const h = Math.round(s / 2); rect(c, cx - h, cy - h, h * 2, t); rect(c, cx - h, cy + h - t, h * 2, t); rect(c, cx - h, cy - h, t, h * 2); rect(c, cx + h - t, cy - h, t, h * 2); };
+  function square(x, beat) {
+    if (beat === 1) rect('#777777', x - 6, CY - 6, 12, 12);
+    if (beat === 2 || beat === 3) for (const s of [-1, 1]) for (let y = -14; y < 14; y++) {
+      const a = Math.abs(y + 0.5), thin = a < 10 || a > 12, fat = a < 6 || (a > 7 && a < 9) || (a > 10 && a < 11) || a > 13;
+      if (thin) rect('#ffffff', x + s * (beat === 2 ? 14 : 12), CY + y); if (fat) rect('#ffffff', x + s * 10 - (s < 0 ? 0 : 1), CY + y, 2);
+    }
+    if (beat === 4 || beat === 5) { rect('#ffffff', x - 14, CY - 14, 28, 28); ring('#000000', x, CY, 11); ring('#000000', x, CY, 9); rect('#000000', x - 7, CY - 7, 14, 14); ring('#ffffff', x, CY, 8); }
+    if (beat >= 6) { ring('#ffffff', x, CY, 14); ring('#ffffff', x, CY, 10); if (beat === 7) rect('#d8d8d8', x - 6, CY - 6, 12, 12); }
+  }
 
   return {
     tone: () => 'dark',
-    rate: 40,
-    label: () => (playing ? 'enter' : 'start'),
-    busy: () => playing || out > 0 || flash > 0 || shake > 0,
-    act() {
-      if (!playing) { playing = true; depth = 0; size = 4; out = 0; env.say('holeGo'); return; }
-      if (Math.abs(size - FRAME) <= 6) {
-        depth++; flash = 6; size = 4;
-        env.beep(NOTES[depth - 1], 0.25, { type: 'triangle', vol: 0.12 });
-        if (depth === GOAL) { playing = false; out = 130; env.win('lamprey'); } else env.say('holeIn', { n: depth, left: GOAL - depth });
-      } else { shake = 8; depth = Math.max(0, depth - 1); size = 4; env.beep(98, 0.2); env.say('holeMiss', { n: depth }); }
-    },
-    click() { if (playing) this.act(); },
+    cast() { const { W } = env, x = cx(), small = W < 220, lo = small ? 12 : W * 0.2, hi = W - 14; return [{ who: 'girl', x: x - 19, y: 90, lo, hi }, { who: 'yaya', x: x + 20, y: 91, lo, hi, flip: true }, { who: 'xian', x: small ? 18 : x - 46, y: 92, lo, hi }, { who: 'wang', x: small ? W - 18 : x + 44, y: 92, lo, hi }, { who: 'cone', x: x - 42, y: 57, lo: 8, hi: W - 8 }]; },
     step() {
-      if (flash) flash--;
-      if (shake) shake--;
-      if (out) out--;
-      size *= 1.055 + depth * 0.006;
-      if (size > 64) size = 4;
+      for (const e of eels) { e.t++; e.x += e.dx * 1.2; const k = Math.min(1, Math.abs(e.x - cx()) / Math.max(10, Math.abs(e.to.x - cx()))); e.y = CY + (e.to.y - CY) * k + Math.sin(e.t / 6) * 3; }
+      eels = eels.filter((e) => e.x > -40 && e.x < env.W + 40);
+      for (const w of waves) w.s += 1.5;
+      waves = waves.filter((w) => w.s < 26);
+      if (env.every(190, 120)) swim({ x: rand(0, cx() - 50), y: rand(0, 56) });
     },
+    click(x, y) { waves.push({ x, y, s: 2 }); swim({ x, y }); },
     draw() {
-      const { cx, cy } = center(), W = env.W;
-      rect('#050c1c', 0, 0, W, env.H);
-      if (flash) rect('#12305c', 0, 0, W, env.H);
-      // 地面的虚线，远处看不到头
-      for (let x = (env.tick >> 2) % 12 - 12; x < W; x += 12) rect('#1a3a64', x, 82, 6);
-      ctx.save(); ctx.beginPath(); ctx.rect(cx - 30, cy - 30, 60, 60); ctx.clip();
-      for (let i = 0, s = size; i < 4; i++, s /= 2.1) if (s > 2) square(i ? '#2c5a8f' : playing ? '#8cc4f0' : '#4f86bd', cx, cy, Math.max(4, s), s > 26 ? 2 : 1);
-      ctx.restore();
-      square(flash ? '#ffc94d' : '#ffffff', cx, cy, FRAME + 4, 3);
-      const near = env.W < 220;
-      paint('cone', cx - (near ? 62 : 76), 71);
-      env.girl(cx - (near ? 48 : 58), 54, { flip: true });
-      paint('cat', cx + (near ? 26 : 30), 72);
-      paint('sign', cx + (near ? 46 : 56), 63);
-      // 八个孔：进度
-      for (let i = 0; i < GOAL; i++) { const x = cx - 31 + i * 8; rect(i < depth ? PAL.y : '#2c5a8f', x, 4, 6, 6); if (i >= depth) rect('#050c1c', x + 1, 5, 4, 4); else rect('#fff1a8', x + 1, 5, 2, 2); }
-      if (out) { const k = Math.min(1, (130 - out) / 26); paint('lamprey', cx - 4 - k * 14 + Math.sin(env.tick / 5) * 2, cy - 4 + Math.round(Math.sin(env.tick / 4))); }
+      const { W, H, TOP, tick } = env, x = cx();
+      rect('#000000', 0, TOP, W, H - TOP);
+      // 头顶的一串灯，隔一段时间亮着走一遍
+      const run = tick % 160;
+      if (run > 70) for (let i = 0; i < 11; i++) {
+        const lx = x + (i - 5) * 10, ly = -11 + Math.round(Math.pow(Math.abs(i - 5), 1.35) * 2.4), on = Math.floor((run - 70) / 8) === i;
+        rect(on ? '#dcdcdc' : '#1d1d1d', lx - 5, ly, 10, 2); if (on) { rect('#ffffff', lx - 7, ly - 2, 14); rect('#ffffff', lx - 7, ly + 3, 14); rect('#ffffff', lx - 7, ly - 2, 1, 6); rect('#ffffff', lx + 6, ly - 2, 1, 6); }
+      }
+      square(x, Math.floor(tick / 6) % 8);
+      // 地面：长短不一的线，亮的那一格从左走到右
+      const cols = Math.ceil(W / CELL), now = Math.floor(tick / 2) % (cols + 6);
+      for (let r = 0; r < 8; r++) for (let c = 0; c < cols; c++) {
+        const half = Math.floor(c / 2), here = r % 3 === 1 || hash(half * 13 + r * 71) > 0.52;
+        if (here) rect(c === now || c === now - 1 ? '#ffffff' : '#1f1f1f', c * CELL, 65 + r * 2 + (r > 4 ? 1 : 0), CELL);
+      }
+      for (let i = 0; i < 24; i++) rect(i % 5 ? '#4a4245' : '#6a5f62', x + 45 - i * 0.12, 34 + i, 1 + (i < 20 ? 0 : 1));
+      for (let j = -6; j <= 6; j++) for (let i = -6; i <= 6; i++) { const d = Math.abs(i) + Math.abs(j); if (d <= 6) rect(d === 6 ? '#5a4413' : d === 5 ? '#d9b23c' : (i + j) & 1 ? '#c39a2c' : '#b38a24', x + 45 + i, 29 + j); }
+      rect('#3a2210', x + 44, 25, 2, 5); rect('#3a2210', x + 44, 32, 2, 1);
+      for (const w of waves) ring('#ffffff', w.x, w.y, Math.round(w.s));
+    },
+    front() {
+      for (const e of eels) env.paint('lamprey', e.x + e.dx * 1.2 * env.a - 15, e.y - 4, { flip: e.dx > 0 });
     },
   };
 }

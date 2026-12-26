@@ -32,7 +32,6 @@ export default defineConfig({
     '/posts/_introduction_wiki': '/posts/introduction/',
     '/posts/_contact': '/posts/contact/',
     '/posts/_friends': '/posts/friends/',
-    '/posts/_favorite': '/posts/favorite/',
     '/hamasushi_protactspirituality': '/posts/weekwrite1/',
     '/posts/hamasushi_protactspirituality': '/posts/weekwrite1/',
     '/posts/weekwrite1_26': '/posts/weekwrite1/',

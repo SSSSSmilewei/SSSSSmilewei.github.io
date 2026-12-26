@@ -1,6 +1,11 @@
 {
   "name": "smilewei-blog",
+  "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./dist", "not_found_handling": "404-page" },
-  "routes": [{ "pattern": "blog.shanmoew-denied.win", "custom_domain": true }]
+  "assets": { "directory": "./dist", "not_found_handling": "404-page", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "routes": [{ "pattern": "blog.shanmoew-denied.win", "custom_domain": true }],
+  // 评论和划线。第一次部署前要先建数据库，步骤见 README「评论」
+  "d1_databases": [{ "binding": "DB", "database_name": "smilewei-blog", "database_id": "d230de63-3619-4b4b-922f-262abdcf0cfb", "migrations_dir": "worker/migrations" }],
+  // OWNER_ID 是站长的 GitHub 编号，可以删任何评论
+  "vars": { "OWNER_ID": "63960515" }
 }

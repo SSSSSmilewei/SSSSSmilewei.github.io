@@ -1,0 +1,43 @@
+/* 页头下面的像素液态玻璃。折射和马赛克由 scripts/glass.js 生成（那些 <i>），这里管外形和光。
+   注意：.glass 自己不能加 opacity / filter / clip-path / mask，不然里面的 backdrop-filter 会看不到页面。 */
+.glass {
+  --shine: #fff; --gleam: .6; --water: color-mix(in srgb, var(--shadow) 24%, transparent);
+  position: absolute; z-index: -1; left: 50%; width: 1242px; margin-left: -621px; top: 18px; height: 66px; /* 宽度直接是收拢后的宽度，不跟着页头一起变，省掉每帧重画 */
+  visibility: hidden; transform: translateY(-120px);
+  transition: transform var(--slide), visibility 0s 1.1s;
+}
+:root[data-theme='night'] .glass { --shine: #bfe4ff; --gleam: .24; --water: color-mix(in srgb, var(--shadow) 34%, transparent); }
+/* 在最顶上时收在屏幕外，往下读才滑下来 */
+html.away .top > .glass { visibility: visible; transform: none; transition: transform var(--slide), visibility 0s; }
+.top > .glass > * {
+  position: absolute; inset: 0; pointer-events: none;
+  /* 四个角各两级台阶 */
+  clip-path: polygon(0 6px, 3px 6px, 3px 3px, 6px 3px, 6px 0, calc(100% - 6px) 0, calc(100% - 6px) 3px, calc(100% - 3px) 3px, calc(100% - 3px) 6px, 100% 6px, 100% calc(100% - 6px), calc(100% - 3px) calc(100% - 6px), calc(100% - 3px) calc(100% - 3px), calc(100% - 6px) calc(100% - 3px), calc(100% - 6px) 100%, 6px 100%, 6px calc(100% - 3px), 3px calc(100% - 3px), 3px calc(100% - 6px), 0 calc(100% - 6px));
+}
+/* 会折射的层往里收 3px，正好贴着描边；它们不能用 clip-path，Chromium 里会和 mask 打架 */
+.top > .glass > i { inset: 3px; clip-path: none; }
+.top > .glass > svg { width: 0; height: 0; }
+/* 水色 + 内侧亮边：上和左是实线，再往里和下边是一点一点的 */
+.glass > .water { background:
+  linear-gradient(var(--shine), var(--shine)) 6px 3px / calc(100% - 12px) 3px no-repeat,
+  linear-gradient(var(--shine), var(--shine)) 3px 6px / 3px calc(100% - 12px) no-repeat,
+  repeating-linear-gradient(90deg, var(--shine) 0 3px, transparent 0 6px) 6px 6px / calc(100% - 12px) 3px no-repeat,
+  repeating-linear-gradient(90deg, var(--shine) 0 3px, transparent 0 6px) 6px calc(100% - 3px) / calc(100% - 12px) 3px no-repeat,
+  var(--water); }
+/* 斜的反光，边上是抖动点；横向位置由滚动决定 */
+.glass > .gleam { opacity: var(--gleam); background: var(--shine);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='540' height='66' shape-rendering='crispEdges'%3E%3Cdefs%3E%3Cpattern id='d' width='6' height='6' patternUnits='userSpaceOnUse'%3E%3Cpath d='M0 0h3v3H0zM3 3h3v3H3z'/%3E%3C/pattern%3E%3C/defs%3E%3Cpath fill='url(%23d)' d='M72 0h54v6h-6v12h-6v12h-6v12h-6v12h-6v12H42V54h6V42h6V30h6V18h6V6h6z'/%3E%3Cpath d='M84 0h24v6h-6v12h-6v12h-6v12h-6v12h-6v12H54V54h6V42h6V30h6V18h6V6h6z'/%3E%3Cpath fill='url(%23d)' d='M144 0h12v6h-6v12h-6v12h-6v12h-6v12h-6v12h-12V54h6V42h6V30h6V18h6V6h6z'/%3E%3C/svg%3E") var(--gleam-x, 0) 0 / 540px 66px repeat; }
+/* 描边：外圈和内圈两条台阶线之间的部分 */
+.top > .glass > .rim { background: var(--line); clip-path: polygon(evenodd, 0 6px, 3px 6px, 3px 3px, 6px 3px, 6px 0, calc(100% - 6px) 0, calc(100% - 6px) 3px, calc(100% - 3px) 3px, calc(100% - 3px) 6px, 100% 6px, 100% calc(100% - 6px), calc(100% - 3px) calc(100% - 6px), calc(100% - 3px) calc(100% - 3px), calc(100% - 6px) calc(100% - 3px), calc(100% - 6px) 100%, 6px 100%, 6px calc(100% - 3px), 3px calc(100% - 3px), 3px calc(100% - 6px), 0 calc(100% - 6px), 0 6px,
+  3px 6px, 6px 6px, 6px 3px, calc(100% - 6px) 3px, calc(100% - 6px) 6px, calc(100% - 3px) 6px, calc(100% - 3px) calc(100% - 6px), calc(100% - 6px) calc(100% - 6px), calc(100% - 6px) calc(100% - 3px), 6px calc(100% - 3px), 6px calc(100% - 6px), 3px calc(100% - 6px), 3px 6px); }
+/* 投影是棋盘点，透光的东西影子也淡一些，和实心卡片分得开 */
+.top > .glass > .cast { inset: 6px -6px -6px 6px; background: conic-gradient(var(--hard) 25%, transparent 0 50%, var(--hard) 0 75%, transparent 0) 0 0 / 6px 6px;
+  clip-path: polygon(calc(100% - 6px) 0, 100% 0, 100% 100%, 0 100%, 0 calc(100% - 6px), calc(100% - 6px) calc(100% - 6px)); }
+
+/* 简单版：没有显卡加速、Safari、或系统要求少用透明 */
+.glass-lite .glass { --water: color-mix(in srgb, color-mix(in srgb, var(--shadow) 30%, var(--paper)) 92%, transparent) !important; }
+@media (prefers-reduced-transparency: reduce) { .glass-lite .glass { --water: color-mix(in srgb, var(--shadow) 30%, var(--paper)) !important; } }
+@media (forced-colors: active) { .glass { display: none; } }
+@media (max-width: 1250px) { .glass { left: -9px; right: -9px; width: auto; margin: 0; } }
+/* 手机上页头是两行，玻璃跟着变高 */
+@media (max-width: 720px) { .glass { top: 6px; height: 114px; transform: translateY(-140px); } .glass > .cast { right: 0 !important; } }

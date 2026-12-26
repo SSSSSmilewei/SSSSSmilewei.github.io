@@ -1,6 +1,6 @@
 {
-  "title": ">·圍笑就是山貓貓·<",
-  "titleEn": ">·Smilewei is Shanmeow·<",
+  "title": "圍笑就是山貓貓",
+  "titleEn": "Smilewei is Shanmeow",
   "description": "围笑（山猫猫）的博客。永持希望，保持圍笑。",
   "since": 2021,
   "intro": [
@@ -12,7 +12,7 @@
   "motto": [
     "永持希望，保持圍笑。",
     "Always Hopeful and keep your Smilewei.",
-    "Ĉiam Esperplena kaj konservu vian Ridetowein."
+    "Ĉiam esperplena kaj konservu vian ridetowein."
   ],
   "song": [
     { "ja": "あしたの ことは しっている", "zh": "明天的事情我也非常的知晓" },
@@ -23,14 +23,5 @@
     { "ja": "きえたってことも よくわからないんだ", "zh": "但是何谓那“消逝”我也不能够明晰" },
     { "ja": "そらの うえから ビルがたつ", "zh": "埋葬于青空里高楼的身影" },
     { "ja": "めが みえなくなってきた", "zh": "已无法再映入我眼里" }
-  ],
-  "links": [
-    { "name": "GitHub", "url": "https://github.com/SSSSSmilewei" },
-    { "name": "Bilibili", "url": "https://space.bilibili.com/101670276" },
-    { "name": "Twitter", "url": "https://twitter.com/smilewei114514" },
-    { "name": "Telegram", "url": "https://t.me/smilewei114514" },
-    { "name": "Bluesky", "url": "https://bsky.app/profile/smilewei114514.bsky.social" },
-    { "name": "Discord", "url": "https://discord.gg/HS6VHGC6" },
-    { "name": "Email", "url": "mailto:sssssmilewei@gmail.com" }
   ]
 }

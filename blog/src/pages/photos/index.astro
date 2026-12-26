@@ -20,7 +20,7 @@ const walls = [['人设', 'OC'], ['摄影', 'Fotoj']].map(([kind, sub]) => ({ ki
               {p.note && <p class="note">{p.note}</p>}
             </li>
           ))}</ul>
-        ) : <p class="empty"><img class="pixelated" src="/images/cat.png" width="56" height="44" alt="" />这面墙还空着，猫先占个位置。</p>}
+        ) : <p class="empty"><img class="pixelated" src="/images/cat.png" width="56" height="52" alt="" />这面墙还空着，猫先占个位置。</p>}
       </section>
     ))}
   </div>
@@ -47,7 +47,7 @@ const walls = [['人设', 'OC'], ['摄影', 'Fotoj']].map(([kind, sub]) => ({ ki
   li button:hover img { opacity: .9; }
   li p { margin: 12px 3px 0; }
   li .px { margin-top: 3px; }
-  li .note { margin-top: 6px; font-size: 15px; line-height: 1.7; }
+  li .note { margin-top: 6px; line-height: 1.7; }
   .empty { display: flex; align-items: flex-end; gap: 15px; color: var(--sub); }
   @media (max-width: 560px) { ul { grid-template-columns: 1fr 1fr; gap: 24px 15px; } li { padding: 9px 9px 12px; } }
 </style>

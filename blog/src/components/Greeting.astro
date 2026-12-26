@@ -1,0 +1,8 @@
+---
+// 小剧场的标题，旁边带小字翻译
+import type { Lang } from '../i18n';
+const { lang = 'zh' } = Astro.props as { lang?: Lang };
+const small = { zh: ['你好！', '我是围笑'], en: ['Hello!', "I'm Smilewei"], eo: [] as string[] }[lang];
+---
+{['Saluton!', 'Mi estas Smilewei'].map((t, i) => <span class="hi"><span lang="eo">{t}</span>{small[i] && <small>{small[i]}</small>} </span>)}
+<style>small { margin-left: .6em; font-size: var(--f-m); opacity: .8; }</style>

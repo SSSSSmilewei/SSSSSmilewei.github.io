@@ -1,0 +1,47 @@
+---
+// 评论和划线。后端在 worker/index.js；没配好或连不上时整块不显示
+const { slug } = Astro.props;
+---
+<section class="talks" id="comments" data-slug={slug} hidden>
+  <div class="section-head"><h2>评论 <span id="talk-count"></span></h2><button class="chip" type="button" id="logout" hidden>退出登录</button></div>
+  <div class="ghost login" id="login-box">
+    <p>登录 GitHub 后就能评论和划线。只会读取你的公开名字和头像。</p>
+    <a class="btn box" href={`/api/login?to=/posts/${slug}/`}>用 GitHub 登录</a>
+  </div>
+  <form class="box" id="talk-form" hidden>
+    <div class="bar"><b id="talk-me"></b><button type="button" id="talk-cancel" hidden>取消</button></div>
+    <blockquote id="talk-quote" hidden></blockquote>
+    <textarea id="talk-text" maxlength="2000" rows="4" required aria-label="评论内容" placeholder="说点什么"></textarea>
+    <div class="send"><span class="sub px" id="talk-error" role="alert"></span><button class="btn box">发出去</button></div>
+  </form>
+  <ol id="talk-list"></ol>
+</section>
+<div class="box pen" id="pen" role="toolbar" aria-label="划线工具" hidden></div>
+<script>import '../scripts/annotate.js';</script>
+<style is:global>
+  .talks { margin-top: 48px; }
+  .talks .login { display: flex; flex-wrap: wrap; gap: 15px; align-items: center; justify-content: space-between; padding: 18px; }
+  .talks .login:hover { background: color-mix(in srgb, var(--paper) 40%, transparent); border-style: dashed; box-shadow: none; }
+  .talks p { margin: 0; }
+  .talks [hidden], .pen[hidden] { display: none !important; }
+  .talks .bar button { border: 0; padding: 0; background: none; color: inherit; font: inherit; padding: 0 6px; background: color-mix(in srgb, var(--paper) 22%, transparent); }
+  .talks .bar button:hover { background: var(--paper); color: var(--line); }
+  .talks textarea { display: block; width: calc(100% - 36px); margin: 18px; padding: 12px; border: 2px solid var(--line); border-radius: 0; background: var(--well); color: var(--ink); font: 18px / 1.7 var(--serif); resize: vertical; }
+  .talks .send { display: flex; justify-content: flex-end; align-items: center; gap: 15px; margin: 0 21px 21px 18px; }
+  .talks blockquote { margin: 18px 18px 0; padding: 3px 12px; border-left: 6px solid var(--shadow); background: var(--well); font: 16px / 1.7 var(--serif); color: var(--sub); cursor: pointer; }
+  .talks ol { list-style: none; margin: 30px 0 0; padding: 0; display: grid; gap: 27px; }
+  .talks li ol { margin: 21px 0 0 clamp(12px, 5%, 36px); gap: 21px; }
+  .talk-body { margin: 15px 18px 18px !important; font: 18px / 1.8 var(--serif); -webkit-font-smoothing: auto; white-space: pre-wrap; }
+  .talk-card .bar img { width: 24px; height: 24px; }
+  .talk-card .bar a { color: inherit; }
+  .talk-card .bar .acts { display: flex; gap: 12px; }
+  .talk-card.on { outline: 3px dashed var(--pink); outline-offset: 9px; }
+  /* 划线：自己的是荧光笔，别人的是虚线，有评论的是粉线 */
+  .line { background: none; color: inherit; cursor: pointer; border-bottom: 2px dashed var(--shadow); }
+  .line.mine { background: var(--hl); border-bottom: 2px solid var(--line); }
+  .line.said { border-bottom: 2px solid var(--pink); }
+  .line.on { background: var(--pink-bg); }
+  .pen { position: absolute; z-index: 30; display: flex; flex-wrap: wrap; align-items: center; gap: 0 3px; max-width: calc(100vw - 24px); padding: 3px; box-shadow: 3px 3px 0 var(--hard); }
+  .pen > * { padding: 6px 12px; border: 0; background: none; color: var(--ink); font: var(--f-m) / 1.3 var(--pixel); text-decoration: none; }
+  .pen > :is(button, a):hover { background: var(--pink-bg); }
+</style>

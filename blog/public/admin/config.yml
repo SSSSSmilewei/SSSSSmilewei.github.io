@@ -59,20 +59,8 @@ collections:
       - { name: body, label: 正文, widget: markdown }
 
   - name: data
-    label: 头像、照片墙、友链和安利
+    label: 照片墙和友链
     files:
-      - name: avatars
-        label: 头像
-        file: blog/src/data/avatars.json
-        fields:
-          - name: avatars
-            label: 头像（第一张是默认的）
-            widget: list
-            min: 1
-            summary: '{{name}}'
-            fields:
-              - { name: name, label: 名字, widget: string }
-              - { name: image, label: 图片, widget: image, hint: 最好是正方形 }
       - name: photos
         label: 照片墙
         file: blog/src/data/photos.json
@@ -100,16 +88,3 @@ collections:
               - { name: name, label: 名字, widget: string }
               - { name: url, label: 网址, widget: string }
               - { name: motto, label: 一句话, widget: string }
-      - name: favorites
-        label: 安利列表
-        file: blog/src/data/favorites.json
-        fields:
-          - name: favorites
-            label: 安利
-            widget: list
-            summary: '{{name}}'
-            fields:
-              - { name: kind, label: 分类, widget: string }
-              - { name: name, label: 名字, widget: string }
-              - { name: url, label: 网址, widget: string }
-              - { name: note, label: 为什么推荐, widget: text }
