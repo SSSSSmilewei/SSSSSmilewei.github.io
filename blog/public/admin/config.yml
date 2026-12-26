@@ -59,23 +59,8 @@ collections:
       - { name: body, label: 正文, widget: markdown }
 
   - name: data
-    label: 照片墙和友链
+    label: 友链
     files:
-      - name: photos
-        label: 照片墙
-        file: blog/src/data/photos.json
-        fields:
-          - name: photos
-            label: 照片
-            widget: list
-            summary: '{{kind}}：{{title}}'
-            fields:
-              - { name: kind, label: 挂在哪面墙, widget: select, options: [人设, 摄影], default: 人设 }
-              - { name: title, label: 标题, widget: string }
-              - { name: image, label: 图片, widget: image }
-              - { name: date, label: 时间, widget: string, required: false, hint: 随便写，比如 2025 夏 }
-              - { name: by, label: 画师或地点, widget: string, required: false }
-              - { name: note, label: 想说的话, widget: text, required: false }
       - name: friends
         label: 友链
         file: blog/src/data/friends.json
