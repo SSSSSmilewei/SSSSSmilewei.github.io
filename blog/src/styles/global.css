@@ -140,26 +140,36 @@ html.away .sitename { padding: 3px 12px; font-size: 24px; }
 html.away .top { padding-bottom: 84px; }
 @media (max-width: 1000px) { html.away .top { padding-bottom: 12px; } }
 @media (max-width: 720px) {
-  html.away .top { padding-bottom: 48px; }
-  .top { gap: 12px 6px; justify-content: space-between; } .brand, .tools { gap: 6px; flex-wrap: nowrap; }
+  /* 高度固定，收拢时下面的内容不会跟着跳 */
+  .top, html.away .top { height: 129px; padding: 9px 0 0; align-content: flex-start; gap: 9px 6px; justify-content: space-between; }
   .top.wrap, html.away .top.wrap { width: calc(100% - 24px); }
-  .brand { gap: 6px; } .tools { gap: 6px; }
-  /* 手机上站名折成两行，把位置让给头像 */
-  .sitename { padding: 3px 6px; } html:not(.away) .sitename { width: min-content; min-width: calc(4em + 36px); min-height: 78px; white-space: normal; text-align: center; }
-  html.away .sitename { display: none; } .tools .btn { min-width: 36px; padding: 3px; }
+  .brand, .tools { gap: 6px; flex-wrap: nowrap; }
+  /* 手机上站名折成两行（英文三行），和头像一样高 */
+  .sitename { padding: 0 6px; font-size: var(--f-m); line-height: 1.15; }
+  .btn.sitename { box-shadow: 3px 3px 0 var(--hard); }
+  html:not(.away) .sitename { width: min-content; min-width: calc(4.4em + 26px); min-height: 60px; text-align: center; }
+  html[lang='en']:not(.away) .sitename { line-height: 18px; }
+  .tools .btn { min-width: 36px; padding: 3px; }
   .top nav { width: 100%; order: 3; display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
   .top nav .btn { padding: 3px 0; }
-  /* 英文站名是三行，压紧行距，和中文一样高 */
-  html[lang='en']:not(.away) .sitename { padding-block: 0; line-height: 24px; }
-  /* 页头是两行，跳到标题时要多让一些 */
-  html { scroll-padding-top: 135px; }
+  /* 往下读时只留一行：头像、三个入口、日夜和语言，把屏幕让给正文 */
+  html.away .sitename, html.away .tools > a { display: none; }
+  html.away .top { flex-wrap: nowrap; align-items: flex-start; }
+  html.away .top .brand { margin: 0; }
+  html.away .top nav { width: auto; flex: 1; order: 0; gap: 6px; grid-template-columns: 2fr 2fr 2.6fr; }
+  html[lang='en'].away .top nav, html[lang='eo'].away .top nav { grid-template-columns: repeat(3, 1fr); }
+  html[lang='en'].away .top nav .btn, html[lang='eo'].away .top nav .btn { font-size: 12px; }
+  html { scroll-padding-top: 81px; }
 }
-/* 窄一点的手机（360 很常见）：站名收紧，三个按钮才不会被挤到下一行 */
-@media (max-width: 380px) { .sitename { padding-inline: 3px; } html:not(.away) .sitename { min-width: 124px; } }
-@media (max-width: 356px) { html:not(.away) .sitename { min-width: 96px; font-size: 18px; } }
+@media (max-width: 356px) {
+  .sitename { padding-inline: 3px; } html:not(.away) .sitename { min-width: 96px; }
+  html.away .top, html.away .top nav, html.away .tools { gap: 3px; }
+  html[lang='en'].away .top nav, html[lang='eo'].away .top nav { grid-template-columns: auto auto auto; }
+}
 .foot { position: relative; margin-top: 150px; padding: 36px 0 165px; background: var(--shadow); color: #0e2a4d; text-align: center; }
 /* 底栏是一片海，画在 scripts/sea.js。画布往上多出一截，船浮在水面上 */
 #sea { position: absolute; left: 0; top: -120px; width: 100%; height: calc(100% + 120px); image-rendering: pixelated; pointer-events: none; }
+@media (max-width: 720px) { .foot { margin-top: 108px; padding: 24px 0 120px; } #sea { top: -80px; height: calc(100% + 80px); } }
 .foot .wrap { position: relative; }
 .foot a { --tag: rgb(255 255 255 / .34); color: inherit; }
 :root[data-theme='night'] .foot a:not(:hover) { --tag: rgb(140 196 240 / .24); }
@@ -169,6 +179,7 @@ html.away .top { padding-bottom: 84px; }
 
 /* 列表与卡片 */
 .section-head { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin: 48px 0 24px; }
+@media (max-width: 720px) { .section-head { margin: 33px 0 18px; } }
 .section-head h1, .section-head h2 { padding: 3px 12px; background: var(--line); color: var(--paper); }
 .section-head .sub { color: inherit; font-size: var(--f-s); }
 .section-head > .sub { color: var(--sub); }
@@ -271,6 +282,7 @@ dialog::backdrop { background: rgb(10 32 64 / .55); }
 #main:has(#drift) { position: relative; isolation: isolate; }
 /* 横幅下沿：一条起伏的分界线，加上疏疏落落几朵整的云。近的快、远的慢，一格一格地挪 */
 .hero { margin-bottom: 42px; }
+@media (max-width: 720px) { .hero { margin-bottom: 30px; } }
 .hero ~ * { position: relative; z-index: 2; } /* 内容永远在云上面 */
 @media (min-width: 721px) and (max-width: 1000px) { .top .btn { padding-inline: 6px; } }
 .mist { position: absolute; z-index: 1; left: 0; right: 0; overflow: hidden; pointer-events: none; }

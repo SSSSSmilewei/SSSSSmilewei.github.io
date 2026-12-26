@@ -21,7 +21,7 @@ const now = { zh: '简', en: 'En', eo: 'Eo' }[lang as 'zh'], label = UI[lang as 
   .lang { position: relative; }
   .btn canvas { width: 26px; height: 26px; image-rendering: pixelated; }
   /* 从地球按钮的位置一圈圈张开，合上时原路收回去 */
-  .shop { position: absolute; z-index: 1; right: 0; top: calc(100% + 15px); display: grid; grid-template-columns: 171px 1fr; align-items: center; gap: 12px; width: 372px; padding: 12px; visibility: hidden; clip-path: circle(0 at calc(100% - 21px) -15px); transition: clip-path .22s steps(8), visibility 0s .22s; }
+  .shop { position: absolute; z-index: 1; right: 0; top: calc(100% + 15px); display: grid; grid-template-columns: 171px 1fr; align-items: center; gap: 12px; width: 372px; padding: 12px; overflow-x: clip; visibility: hidden; clip-path: circle(0 at calc(100% - 21px) -15px); transition: clip-path .22s steps(8), visibility 0s .22s; }
   .shop.open { visibility: visible; clip-path: circle(150% at calc(100% - 21px) -15px); transition: clip-path .42s steps(16); }
   .globe { width: 171px; height: 180px; image-rendering: pixelated; }
   .open .globe { animation: drop .5s steps(12) both; }
@@ -34,6 +34,7 @@ const now = { zh: '简', en: 'En', eo: 'Eo' }[lang as 'zh'], label = UI[lang as 
   a[aria-current] { background: var(--pink-bg); border-color: var(--line); }
   b { flex: none; width: 30px; text-align: center; white-space: nowrap; font: 24px / 1.2 var(--pixel); font-weight: 400; } span { font: var(--f-s) / 1.4 var(--pixel); }
   @media (max-width: 720px) { .shop { right: -45px; width: min(351px, 100vw - 24px); grid-template-columns: 143px 1fr; gap: 6px; } .globe { width: 143px; height: 150px; } }
+  @media (max-width: 720px) { :global(html.away) .shop { right: 0; } }
   @media (max-width: 356px) { .shop { grid-template-columns: 114px 1fr; } .globe { width: 114px; height: 120px; } a { gap: 6px; padding-inline: 3px; } }
   @media (prefers-reduced-motion: reduce) { .shop, .shop.open { transition: none; } .open .globe, .open li { animation: none; } }
 </style>

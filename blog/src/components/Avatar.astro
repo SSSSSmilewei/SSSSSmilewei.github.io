@@ -8,7 +8,5 @@ const { href, label } = Astro.props;
   .me img { display: block; width: 100%; height: 100%; object-fit: cover; }
   :global(html.away) .me { width: 78px; height: 78px; box-shadow: 3px 3px 0 var(--hard); }
   @media (max-width: 1000px) { .me { width: 78px; height: 78px; box-shadow: 3px 3px 0 var(--hard); } }
-  @media (max-width: 720px) { :global(html.away) .me { width: 42px; height: 42px; } }
-  @media (max-width: 380px) { :global(html:not(.away)) .me { width: 72px; height: 72px; } }
-  @media (max-width: 356px) { :global(html:not(.away)) .me { width: 60px; height: 60px; } }
+  @media (max-width: 720px) { .me { width: 60px; height: 60px; } :global(html.away) .me { width: 42px; height: 42px; } }
 </style>

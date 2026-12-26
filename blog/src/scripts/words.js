@@ -44,7 +44,7 @@ export function makeWords(title, hero, quiet, calm = false) {
     node.replaceChildren(...parts.flatMap((el, i) => (i ? ['\u00a0', el] : [el])));
   }
   const spot = [Math.random(), Math.random()];
-  let held = null, from = null, trail = [], scale = 5, ready = false, born = null, prey = null;
+  let held = null, from = null, trail = [], scale = 5, sky = 16, ready = false, born = null, prey = null;
 
   // 每次刷新换一个位置，但不压到页头，也不出画面
   function layout(s, height) {
@@ -67,7 +67,7 @@ export function makeWords(title, hero, quiet, calm = false) {
   };
   const flag = (q, name, on) => { if (q[name] !== on) { q[name] = on; q.el.classList.toggle(name, on); } };
   function push(w, x, y, r, p) {
-    const dx = (w.bx + w.x + w.w / 2) / scale - x, dy = (w.by + w.y + w.h / 2) / scale - 16 - y, d = Math.hypot(dx, dy) || 1, reach = r + w.w / scale / 3;
+    const dx = (w.bx + w.x + w.w / 2) / scale - x, dy = (w.by + w.y + w.h / 2) / scale - sky - y, d = Math.hypot(dx, dy) || 1, reach = r + w.w / scale / 3;
     if (d < reach) { const f = (1 - d / reach) * p; w.vx += (dx / d) * f; w.vy += (dy / d) * f; w.spin = (w.spin ?? 0) + (dx > 0 ? 1 : -1) * f * 0.35; }
   }
   const keep = (w) => { const minX = 6 - w.bx, maxX = hero.clientWidth - w.w - 6 - w.bx, minY = 6 - w.by, maxY = hero.clientHeight - w.h - 6 - w.by; for (const [k, v, lo, hi] of [['x', 'vx', minX, maxX], ['y', 'vy', minY, maxY]]) if (w[k] < lo || w[k] > hi) { w[k] = Math.max(lo, Math.min(hi, w[k])); w[v] *= -0.5; } };
@@ -75,7 +75,8 @@ export function makeWords(title, hero, quiet, calm = false) {
   function frame(env, name) {
     if (quiet) return;
     if (!ready) measure();
-    const t = env.tick, mood = MOOD[name] ?? {}, wide = innerWidth >= 900, hits = calm && !wide ? [] : env.scene.hits?.() ?? [], rest = calm ? 390 : 260;
+    sky = -env.TOP;
+    const t = env.tick, mood = MOOD[name] ?? {}, wide = calm || innerWidth >= 900, hits = env.scene.hits?.() ?? [], rest = calm ? 390 : 260;
     // 首页上，每个场景自己的动法叠在轻轻的漂浮上面
     const both = (kind, q, ...a) => { const m = mood[kind]?.(q, ...a) ?? {}; if (!calm) return m; const f = FLOAT[kind](q, a[0]); return { ...m, x: (m.x ?? 0) + (f.x ?? 0), y: (m.y ?? 0) + (f.y ?? 0) }; };
     born ??= t; if (t < born) born = t;
@@ -120,5 +121,5 @@ export function makeWords(title, hero, quiet, calm = false) {
   };
   h1.addEventListener('pointerup', release); h1.addEventListener('pointercancel', release);
   /** replay：换场时重新出场一次，词回到原来的地方 */
-  return { layout, frame, reset(replay) { ready = false; if (replay) { born = null; prey = null; for (const w of words) Object.assign(w, { hx: 0, hy: 0, x: 0, y: 0, vx: 0, vy: 0, r: 0, spin: 0, slide: 0 }); } }, shock: (x, y) => { if (ready && !(calm && innerWidth < 900)) for (const w of words) push(w, x, y, 34, 12); } };
+  return { layout, frame, reset(replay) { ready = false; if (replay) { born = null; prey = null; for (const w of words) Object.assign(w, { hx: 0, hy: 0, x: 0, y: 0, vx: 0, vy: 0, r: 0, spin: 0, slide: 0 }); } }, shock: (x, y) => { if (ready) for (const w of words) push(w, x, y, 34, 12); } };
 }

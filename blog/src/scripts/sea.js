@@ -5,7 +5,8 @@ import { hash, noise, rand, tint } from './util.js';
 
 const canvas = document.querySelector('#sea'), foot = document.querySelector('.foot'), words = foot.querySelector('.wrap');
 const ctx = canvas.getContext('2d', { willReadFrequently: true }), quiet = matchMedia('(prefers-reduced-motion: reduce)');
-const PX = 3, TOP = 40; // 水面在第 40 格
+const TOP = 40; // 水面在第 40 格
+let PX = 3; // 一格几个像素。手机上小一号，和 global.css 里 #sea 的高度对应
 const LOOK = {
   day: { water: ['#6eaad6', '#5f9ccb', '#4f8bbd', '#3f79ad', '#336a9d'], foam: '#e9f8ff', ray: '#86bde3', sand: ['#c9a878', '#dabd8e', '#e8d0a4', '#f4e2bd'], weed: ['#2f7d62', '#4ba36d', '#7ccf8f'], far: '#4f8bbd' },
   night: { water: ['#2c5a8f', '#244d7e', '#1c406c', '#15335a', '#10294b'], foam: '#8cc4f0', ray: '#346699', sand: ['#4a4f6e', '#5a5f7e', '#6b708d', '#7d829c'], weed: ['#174a4a', '#23665a', '#39846a'], far: '#1c406c' },
@@ -32,7 +33,8 @@ function build() {
   for (let i = 0; i < W / 74; i++) { const x = (i + 0.2 + hash(i + 70) * 0.6) * 74; branch(x, floor(x) + 1, -1.57, 7 + hash(i) * 4, ['#e8798f', '#ff9d57', '#b79be8'][i % 3]); }
 }
 function layout() {
-  const key = `${canvas.clientWidth}|${canvas.clientHeight}`; if (key === sized) return; sized = key; // 大小没变就不重画
+  PX = matchMedia('(max-width: 720px)').matches ? 2 : 3;
+  const key = `${canvas.clientWidth}|${canvas.clientHeight}|${PX}`; if (key === sized) return; sized = key; // 大小没变就不重画
   W = canvas.width = Math.ceil(canvas.clientWidth / PX); H = canvas.height = Math.ceil(canvas.clientHeight / PX);
   deep = TOP + Math.ceil((words.offsetTop + words.offsetHeight) / PX) + 4;
   const n = Math.round(W / 58);
@@ -50,7 +52,7 @@ function draw() {
   for (let k = 0; k < W / 70; k++) ctx.drawImage(ray, Math.round(k * 74 - 30 + Math.sin(tick / 40 + k) * 5), deep - 10);
   // 海草
   for (let i = 0; i < W / 13; i++) { const x = hash(i + 200) * W, h = 6 + hash(i + 230) * 13, f = floor(x); for (let y = 0; y < h; y++) rect(c.weed[(i + (y >> 2)) % 3], x + Math.sin(tick / 13 + y / 5 + i) * (y / h) * 3, f - y, 2); }
-  const small = W < 200;
+  const small = W < 240;
   DECOR.forEach(([k, what, sunk], i) => { if (small && i % 2) return; const x = Math.round(W * k), rows = { cone: 16, tv: 11, star: 9, chest: 10, shell: 7, radio: 10, bottle: 10 }[what]; paint(ctx, what, x, floor(x + 5) - rows + sunk); });
   // 沉下来的那扇黑门，偶尔睁眼
   const d = Math.round(W * 0.74), df = floor(d + 8) + 3; rect('#ffffff', d - 1, df - 25, 18, 25); rect('#000000', d, df - 24, 16, 24);

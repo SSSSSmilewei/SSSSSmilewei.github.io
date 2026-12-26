@@ -39,5 +39,4 @@ html.away .top > .glass { visibility: visible; transform: none; transition: tran
 @media (prefers-reduced-transparency: reduce) { .glass-lite .glass { --water: color-mix(in srgb, var(--shadow) 30%, var(--paper)) !important; } }
 @media (forced-colors: active) { .glass { display: none; } }
 @media (max-width: 1250px) { .glass { left: -9px; right: -9px; width: auto; margin: 0; } }
-/* 手机上页头是两行，玻璃跟着变高 */
-@media (max-width: 720px) { .glass { top: 6px; height: 114px; transform: translateY(-140px); } .glass > .cast { right: 0 !important; } }
+@media (max-width: 720px) { .glass { top: 0; height: 60px; transform: translateY(-90px); } .glass > .cast { right: 0 !important; } }

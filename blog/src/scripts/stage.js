@@ -24,7 +24,8 @@ export function pickScene() {
   return name;
 }
 // 主要内容画在 0–96，上面多留 16 格天空给浮着的页头
-const H = 96, TOP = -16;
+const H = 96;
+let TOP = -16; // 手机上欢迎的话写在人头顶上，天空要更高，见 layout
 // 世界每秒走 12.5 步；画面每秒画 30 次，两步之间补上中间的位置，所以看起来是连着的
 const STEP = 80, DRAW = 32;
 
@@ -39,7 +40,7 @@ export function startStage(canvas, { start, change, place, frame, shock, calm = 
   const rect = (c, x, y, w = 1, h = 1) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
   const env = {
     get ctx() { return ctx; },
-    H, TOP, rect, calm,
+    H, get TOP() { return TOP; }, rect, calm,
     /** 场景里自己发生的事：每 n 步一次，首页少四分之三 */
     every: (n, at) => ticks % (calm ? n * 4 : n) === at,
     W: 0, tick: 0, phase: 'day', mouse: null, a: 0,
@@ -104,7 +105,9 @@ export function startStage(canvas, { start, change, place, frame, shock, calm = 
   // 大小没变就什么都不做：手机上收起地址栏也会触发，每次都重画会卡
   const layout = () => {
     const css = canvas.clientWidth, tall = matchMedia('(pointer: coarse)').matches ? screen.height : innerHeight;
-    const next = Math.max(3, Math.min(Math.round(css / 400), Math.floor((tall * 0.5) / (H - TOP)))), key = `${css}|${next}`;
+    const phone = matchMedia('(max-width: 720px)').matches;
+    TOP = phone ? -40 : -16;
+    const next = phone ? 2 : Math.max(3, Math.min(Math.round(css / 400), Math.floor((tall * 0.5) / (H - TOP)))), key = `${css}|${next}|${TOP}`;
     if (key === sized) return false;
     sized = key; scale = next;
     env.W = canvas.width = Math.ceil(css / scale);

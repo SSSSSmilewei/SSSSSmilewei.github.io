@@ -35,20 +35,24 @@ const small = { zh: ['你好，我是围笑！', '谢谢你来到这里。'], en
   .title .hi:last-child small { margin: 12px 0 0 34%; }
   .title :global(.hi:last-child > span > .word:nth-child(even)) { top: 6px; }
   .title :global(.hi:last-child > span > .word:nth-child(4)) { top: -3px; }
-  @media (min-width: 900px) { :global(.top:has(+ main .hero)) { margin-bottom: -102px; } }
+  @media (min-width: 721px) { :global(.top:has(+ main .hero)) { margin-bottom: -102px; } }
   @media (min-width: 1001px) { :global(.top:has(+ main .hero)) { margin-bottom: -174px; } .title { top: 177px; } }
   /* 1.33 倍缩放的屏幕：换成刚好落在整数像素上的字号 */
   @media (min-width: 1300px) and (min-resolution: 1.3dppx) and (max-resolution: 1.4dppx) { .title { --s: 27px; --l: 54px; } }
   /* 横幅只有 3 倍高的时候，字跟着小一号 */
   .hero.low .title { --s: 12px; --m: 24px; --l: 36px; }
   @media (max-width: 1050px) { .title { --gap: 0px; } .title h1 { word-spacing: normal; } }
-  @media (max-width: 899px) {
-    .hero { display: flex; flex-direction: column; }
-    .title { position: static; order: -1; width: calc(100% - 36px); margin: 9px auto 24px; }
-    .title .hi { white-space: normal; } .title .hi:last-child { margin-left: 0; }
-    /* 手机上翻译放大到看得清，也不再往两边偏那么多 */
-    .title, .hero.low .title { --s: var(--f-m); }
-    .title .hi:first-child small { margin: 12px 0 0 -20%; } .title .hi:last-child small { margin: 15px 0 0 10%; }
-    .title :global(.word) { touch-action: pan-y; } /* 手指从字上往下划，页面照样能滚 */
+  /* 横过来的手机和小平板：和电脑一样叠在画面左边，字小一号 */
+  @media (min-width: 721px) and (max-width: 899px) { .title, .hero.low .title { --s: 12px; --m: var(--f-m); --l: 24px; } }
+  /* 手机：字写在她们头顶的天空里，和画面是一张图 */
+  @media (max-width: 720px) {
+    #scene { height: 272px; }
+    .title, .hero.low .title { --s: 12px; --m: var(--f-m); --l: 24px; left: 12px; width: calc(100% - 24px); top: 12px; }
+    .title .hi { white-space: normal; }
+    .title :global(.hi:first-child > span > .word:first-child) { top: -3px; }
+    .title :global(.hi:first-child > span > .word:last-child) { top: 3px; }
+    .title .hi:first-child small { margin: 9px 0 0 -30%; }
+    .title .hi:last-child { margin: 12px 0 0; } .title .hi:last-child small { margin: 9px 0 0 20%; }
   }
+  @media (max-width: 899px) { .title :global(.word) { touch-action: pan-y; } } /* 手指从字上往下划，页面照样能滚 */
 </style>

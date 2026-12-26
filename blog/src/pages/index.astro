@@ -30,5 +30,5 @@ const note = (await getNotes())[0];
   .tags { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
   .tags .btn { width: 100%; justify-content: space-between; }
   .note { padding: 15px 18px; } .note p { margin: 0 0 6px; }
-  @media (max-width: 860px) { .home { grid-template-columns: minmax(0, 1fr); } aside { position: static; order: -1; } .tags { display: flex; flex-wrap: wrap; } .tags .btn { width: auto; } }
+  @media (max-width: 860px) { .home { grid-template-columns: minmax(0, 1fr); } aside { position: static; } .tags { display: flex; flex-wrap: wrap; } .tags .btn { width: auto; } }
 </style>
