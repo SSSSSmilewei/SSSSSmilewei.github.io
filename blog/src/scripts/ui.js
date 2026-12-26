@@ -37,7 +37,18 @@ async function toTrad() {
   window.__trad = convert;
 }
 // 往下翻的时候页头收小一点
-const away = () => root.classList.toggle('away', scrollY > 40);
+// 手机上读文章时，往下滑页头让开，往回滑一点就回来；语言菜单开着、键盘焦点在页头里时不收
+let lastY = scrollY;
+const reading = $('.article') && matchMedia('(max-width: 720px)');
+const away = () => {
+  root.classList.toggle('away', scrollY > 40);
+  if (!reading) return;
+  const y = Math.max(0, Math.min(scrollY, root.scrollHeight - innerHeight)), d = y - lastY; // 减掉回弹
+  if (!reading.matches || y < 240 || $('.top [aria-expanded="true"]') || $('.top :focus-visible')) root.classList.remove('down');
+  else if (Math.abs(d) > 6) root.classList.toggle('down', d > 0);
+  if (Math.abs(d) > 6 || y < 240) lastY = y;
+};
+$('.top')?.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) root.classList.remove('down'); });
 addEventListener('scroll', away, { passive: true }); away();
 
 const shop = $('#shop'), globe = setupLang();

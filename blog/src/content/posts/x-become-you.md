@@ -21,7 +21,7 @@ draft: false
 
 你可以被议论为任何人：“男娘”、“跨性别”、“非二元”、“女装大佬”、“异装癖”。
 
-但是你可以选择成为「你」。
+**但是你可以选择成为「你」。**
 
 在充满仇恨的风暴中心，选择爱你自己。
 
@@ -39,8 +39,10 @@ draft: false
 
 ![写着“成为酷儿为了爱所有人”的飘带](/images/posts/become-you-ribbon.webp)
 
-请你先认识我，再认识「我」的标签。
+**请你先认识我，再认识「我」的标签。**
 
 ***
+
+接着读：[《一切都在改變，也請你變回你自己吧》](/posts/x-be-yourself/)、[《自我即虚无》](/posts/x-ego/)
 
 整理自推特，原推：[2026.11.21](https://x.com/Smilewei114514/status/2123848314059891072)、[2026.11.21](https://x.com/Smilewei114514/status/2123852175784989051)、[2026.11.28](https://x.com/Smilewei114514/status/2126378303565291610)、[2026.12.09](https://x.com/Smilewei114514/status/2130552790007398892)。当时引用或回复的是：[@zhongshui\_L](https://x.com/i/status/2123592223598223377)、[@MinakoOikawa](https://x.com/i/status/2130539122154737795)

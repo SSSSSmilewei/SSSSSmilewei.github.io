@@ -45,6 +45,10 @@
 @media (max-width: 720px) {
   :root { --f-xl: 24px; --f-xxl: 36px; }
 }
+/* 安卓常见的 2.625、2.75、3.5 倍屏：字号按「每个点占几个物理像素」倒推，点阵才不会糊，小字也不会太小 */
+@media (max-width: 720px) and (min-resolution: 2.6dppx) and (max-resolution: 2.7dppx) { :root { --f-s: 13.714px; --f-m: 18.286px; --f-l: 22.857px; --f-xl: 22.857px; } }
+@media (max-width: 720px) and (min-resolution: 2.71dppx) and (max-resolution: 2.8dppx) { :root { --f-s: 13.091px; --f-m: 17.455px; --f-l: 21.818px; --f-xl: 21.818px; } }
+@media (max-width: 720px) and (min-resolution: 3.45dppx) and (max-resolution: 3.55dppx) { :root { --f-s: 13.714px; --f-m: 17.143px; } }
 :root[data-theme='night'] {
   color-scheme: dark;
   --sky: #0f2342;
@@ -172,6 +176,9 @@ html.away .top { padding-bottom: 84px; }
   html[lang='en'].away .top nav, html[lang='eo'].away .top nav { grid-template-columns: repeat(3, 1fr); }
   html[lang='en'].away .top nav .btn, html[lang='eo'].away .top nav .btn { font-size: 12px; }
   html { scroll-padding-top: 81px; }
+  /* 读文章往下滑时整个让开，见 scripts/ui.js */
+  .top { transition: translate .25s steps(6), width var(--slide); }
+  html.down .top { translate: 0 -100px; visibility: hidden; transition: translate .25s steps(6), visibility 0s .25s; }
 }
 @media (max-width: 356px) {
   .sitename { padding-inline: 3px; } html:not(.away) .sitename { min-width: 96px; }
@@ -283,7 +290,12 @@ html.away .top { padding-bottom: 84px; }
 .prose .verse p { margin: 0; padding-left: 2em; text-indent: -2em; } /* 一行太长折下来时往里缩，看得出还是同一句 */
 .prose .verse .stanza { margin-top: 1.4em; }
 .prose img { display: block; margin: 30px auto; cursor: zoom-in; }
-.prose p > img:only-child { max-height: 640px; }
+.prose p > img:only-child, .prose .figure > img { max-height: 640px; }
+/* 图下面的说明，就是写在 ![ ] 里的那句 */
+.prose .figure > img { margin: 30px auto 0; }
+.prose .cap { display: block; margin: 9px 0 30px; font-size: 14px; line-height: 1.6; color: var(--sub); text-align: center; }
+/* 文末的出处和「接着读」 */
+.prose .source { margin-bottom: .6em; font-size: 14px; line-height: 1.8; color: var(--sub); text-align: start; }
 /* 连着放的几张图排成格子 */
 .prose p:has(> img + img) { display: grid; grid-template-columns: repeat(auto-fit, minmax(30%, 1fr)); gap: 9px; margin: 30px 0; }
 .prose p:has(> img + img) br { display: none; }
@@ -307,7 +319,16 @@ html.away .top { padding-bottom: 84px; }
   /* 手机上文章铺满屏幕，左右的边框和投影省下来给字：一行能多放三四个字 */
   .article-layout, .wrap:has(> .article) { width: 100%; }
   .article.box { padding-inline: 20px; border-inline: 0; box-shadow: none; }
-  .prose { font-size: 17px; line-height: 1.85; text-align: start; } /* 一行字少，两端对齐碰上长英文会拉得很稀 */
+  /* 右边对齐；一行字少，夹着长英文的段落（.rag）和列表不对齐，免得拉得很稀 */
+  .prose { font-size: 17px; line-height: 1.85; }
+  .prose .rag { text-wrap: pretty; }
+  .swim > img { width: 24px; left: calc(var(--p, 0) * (100% - 24px)); }
+  .prose :is(.rag, li, td, blockquote) { text-align: start; }
+  .article > header { margin-bottom: 27px; padding-top: 24px; padding-bottom: 18px; }
+  .prose h1, .prose h2 { margin-top: 2em; }
+  .prose hr { margin-block: 1.8em; }
+  .prose blockquote { padding: 12px 15px 12px 21px; }
+  .pager { gap: 15px; margin-top: 36px; }
   /* 给「复制」按钮留一行，不压在代码上 */
   .codewrap pre { padding-top: 48px; }
 }
@@ -315,7 +336,7 @@ html.away .top { padding-bottom: 84px; }
 /* 阅读进度：一条鱼从左游到右 */
 .swim { position: fixed; inset: 0 0 auto; height: 6px; z-index: 5; pointer-events: none; }
 .swim i { display: block; height: 100%; width: calc(var(--p, 0) * 100%); background: var(--line); }
-.swim img { position: absolute; top: 0; left: calc(var(--p, 0) * (100% - 48px)); width: 48px; image-rendering: pixelated; }
+:where(.swim) img { position: absolute; top: 0; left: calc(var(--p, 0) * (100% - 48px)); width: 48px; image-rendering: pixelated; }
 
 /* 弹窗 */
 dialog { max-height: 80vh; color: var(--ink); overflow: auto; }

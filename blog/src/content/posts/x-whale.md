@@ -15,8 +15,10 @@ draft: false
 
 就像是回到了“生成式AI检测程序”本身的代码也是“powered by Generative AI slop”，这种尴尬的处境。
 
-我其实越来越觉得随着时间的发展，人类创作会变成一个“Open source is a virtue”的处境，但我依旧会义无反顾地支持一切人类创作。就像是我不会用GPLv3，也不太喜欢GNU的傲慢，但是它们必须存在
+我其实越来越觉得随着时间的发展，人类创作会变成一个“Open source is a virtue”的处境，但**我依旧会义无反顾地支持一切人类创作**。就像是我不会用GPLv3，也不太喜欢GNU的傲慢，但是它们必须存在
 
 ***
+
+接着读：[《弱小和无知，正是创作迷人的地方》](/posts/x-weak-and-ignorant/)
 
 整理自推特，原推：[2026.09.27](https://x.com/Smilewei114514/status/2104235729245421905)、[2026.11.18](https://x.com/Smilewei114514/status/2122926172896202851)。当时引用或回复的是：[@zane\_os](https://x.com/i/status/2104055824465510437)

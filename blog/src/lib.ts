@@ -30,6 +30,7 @@ export const formatDate = (d: Date) =>
 
 export const plain = (md = '') =>
   md
+    .replace(/^接着读：.*$/gm, ' ')
     .replace(/```[\s\S]*?```/g, ' ')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
