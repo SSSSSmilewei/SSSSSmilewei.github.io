@@ -55,7 +55,8 @@ const mood = {
   }
   @media (max-width: 720px) {
     #scene { height: 272px; }
-    .title { top: 9px; left: 15px; } .title h1 { font-size: var(--f-m); } .title :global(small) { font-size: 12px; }
+    /* 手机上标题压在画面最上面，有的场景那里是黑的：一律白字加深色影子 */
+    .title, .hero[data-tone='dark'] .title { top: 9px; left: 15px; color: #fff; text-shadow: 1px 1px 0 #0b1a38, 2px 2px 0 #0b1a38; } .title h1 { font-size: var(--f-m); } .title :global(small) { font-size: 12px; }
     .title :global(.hi) { white-space: normal; }
     .bubble { font-size: 12px; } /* 一两行说完，不挡标题 */
     .picks { margin-top: 54px; }
