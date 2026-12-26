@@ -1,84 +1,66 @@
-// 没有朝霞也没有晚霞：天桥外面那栋楼是个音乐盒，亮着的窗就是音符
-import { hash, tone } from '../stage.js';
+// あさやけもゆうやけもないんだ：天桥栏杆后面是一整片蓝紫色的灯海。点一下，灯从那里亮开
+import { hash, noise, rand, tint } from '../util.js';
 
-const COLS = 8, ROWS = 5, KEY = 'city-lights';
-const SCALE = [880, 784, 659, 587, 523]; // 从上到下
-const BASS = [[175, 262, 330], [196, 247, 294], [165, 247, 294], [220, 262, 330]];
-const START = ['0000100000', '1000001', '00100010', '01000100', '10010000'];
+const LAMPS = ['#23256a', '#3a3fa0', '#6066dc', '#9aa0ff', '#d8dbff'];
 
 export default function city(env) {
-  const { rect, paint } = env;
-  let playing = false, beat = -1, touched = false;
-  let on = START.map((r) => Array.from({ length: COLS }, (_, i) => r[i] === '1'));
-  try { const s = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(s) && s.length === ROWS) on = on.map((r, y) => r.map((_, x) => !!s[y]?.[x])); } catch { /* 用默认的灯 */ }
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(on.map((r) => r.map(Number)))); } catch { /* 存不了也能玩 */ } };
+  const { rect } = env;
+  let lights = [], waves = [];
+  const towerX = () => Math.round(env.W * (env.W < 220 ? 0.42 : 0.7));
+  const shine = (x, y, r, k = 1) => { for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const d = Math.hypot(i, j) / r; if (hash(i * 7 + j * 53 + x) < (1.15 - d * 1.2) * k) rect(d < 0.4 ? '#ffffff' : d < 0.65 ? '#c9d2ff' : '#6f79e8', x + i, y + j); } };
 
-  const tower = () => ({ x: Math.round(env.W * (env.W < 220 ? 0.5 : 0.66)) - 37, y: 12 });
-
-  function skyline() {
-    const W = env.W;
-    ['#070d24', '#0b1436', '#131d52', '#25307a'].forEach((c, i) => rect(c, 0, [0, 12, 22, 30][i], W, 90));
-    for (let x = 0; x < W; x += 2) rect('#5a63c8', x + (hash(x) > 0.5 ? 1 : 0), 33 + hash(x + 2) * 3, hash(x + 1) > 0.5 ? 2 : 1);
-    for (let i = 0, x = -4; x < W; i++) {
-      const w = 7 + Math.floor(hash(i + 3) * 10), h = 14 + Math.floor(hash(i + 40) * 26);
-      rect(i % 2 ? '#0c1433' : '#101a42', x, 68 - h, w, h);
-      for (let y = 70 - h; y < 64; y += 3) for (let k = 1; k < w - 1; k += 2) {
-        const r = hash(i * 57 + y * 11 + k);
-        if (r > 0.72 && (Math.floor(r * 1000) + (env.tick >> 4)) % 23) rect(r > 0.93 ? '#ffd97a' : r > 0.84 ? '#c5d0ff' : '#6b7ae0', x + k, y);
-      }
+  function backdrop() {
+    const { W, H, TOP, line } = env, t = towerX();
+    lights = [];
+    for (let y = TOP; y < 0; y++) for (let x = 0; x < W; x++) rect(tint(['#02021a', '#040530', '#070a4a', '#0a0e63'], (y - TOP) / 15 + noise(x / 20, y / 6) * 0.2, x, y), x, y);
+    rect('#020208', 0, 0, W, 60);
+    // 远处的楼：每栋明暗不同，窗户排成格子
+    for (let x = 0, i = 0; x < W; i++) {
+      const w = 5 + Math.floor(hash(i + 3) * 10), top = 5 + Math.floor(hash(i + 50) * 18), glow = hash(i + 90), step = hash(i + 7) > 0.6 ? 3 : 2;
+      rect(glow > 0.7 ? '#0c0e34' : '#05061a', x, top, w - 1, 60);
+      for (let y = top + 1; y < 56; y += 2) for (let k = 1; k < w - 1; k += step) { const h = hash(i * 311 + y * 37 + k); if (h < 0.3 + glow * 0.45) lights.push([x + k, y, tint(LAMPS, h * 1.1 + glow * 0.35, 0, 0)]); }
       x += w;
     }
+    for (let i = 0; i < W * 1.6; i++) lights.push([Math.floor(hash(i + 1000) * W), 8 + Math.floor(Math.pow(hash(i + 3000), 1.4) * 46), hash(i + 5000) > 0.93 ? '#e0a8e8' : LAMPS[Math.floor(hash(i + 7000) * 4)]]);
+    for (const [x, y, c] of lights) rect(c, x, y);
+    // 天边那条光带
+    for (let y = -9; y < 15; y++) for (let x = 0; x < W; x++) {
+      const v = Math.exp(-Math.pow((y - 1 - noise(x / 34, 2) * 5) / 5.2, 2)) * (0.55 + noise(x / 11, y / 5) * 0.75) + (hash(x * 3 + y * 91) - 0.5) * 0.34;
+      if (v > 0.3) rect(tint(['#2024a0', '#383ee0', '#6a70ff', '#a5aaff', '#e4e6ff'], (v - 0.3) * 1.15, x, y), x, y);
+    }
+    shine(Math.round(W * 0.05), 23, 13); shine(Math.round(W * 0.05), 38, 7, 0.7); shine(Math.round(W * 0.93), 46, 12, 0.9); shine(Math.round(W * 0.86), 49, 8, 0.6);
+    for (let i = 0; i < 26; i++) { const r = i % 2, y = 20 + i * 1.5, l = 4 + hash(i) * 14; line(['#b06ae0', '#f0c0f8', '#6a4ad0'][i % 3], r ? W : 0, y, r ? W - l : l, y - l * 0.4); }
+    // 正中那栋高楼：两条发蓝光的边
+    rect('#04040c', t, TOP, 20, 52);
+    for (let y = TOP; y < 36; y++) for (let k = 0; k < 4; k++) { const v = noise(k / 2, y / 3) * 0.7 + hash(k * 9 + y * 5) * 0.4; if (y > 2) rect(tint(['#1c1e90', '#3438e0', '#5c62ff', '#9aa0ff'], v, 0, 0), t - 1 + k, y); rect(tint(['#1c1e90', '#3438e0', '#5c62ff', '#9aa0ff'], v, 0, 0), t + 17 + k, y); }
+    rect('#ffffff', t + 6, -11, 7, 2); rect('#8f96ff', t + 5, -9, 9); rect('#6066dc', t + 7, -4, 4);
+    for (let i = 0; i < 12; i++) rect(hash(i) > 0.4 ? '#7a80f0' : '#c0c4ff', t + 5 + (i % 3) * 3, 10 + i * 2, 1 + hash(i + 6) * 3);
+    // 桥面
+    for (let y = 54; y < 79; y++) for (let x = 0; x < W; x++) rect(tint(['#343331', '#403f3c', '#4b4a47', '#565551', '#615f5b'], 0.78 - (y - 54) / 44 + (noise(x / 24, y / 3) - 0.5) * 0.7, x, y), x, y);
+    for (let y = 79; y < H; y++) for (let x = 0; x < W; x++) rect(tint(['#050506', '#0b0b0c', '#131313'], noise(x / 18, y / 4) * 0.9, x, y), x, y);
+    // 栏杆，两头往前折
+    const edge = W * 0.1;
+    for (let r = 0; r < 4; r++) for (let x = 0; x < W; x++) { const k = Math.max(0, edge - x, x - (W - edge)) / edge, y = 40 + r * 4 + k * (3 + r * 2.4); rect('#46474c', x, y); rect('#101013', x, y + 1, 1, 1 + (k > 0.4 ? 1 : 0)); }
+    for (let x = edge; x <= W - edge + 1; x += (W - edge * 2) / Math.max(2, Math.round(W / 62))) { rect('#0a0a0c', x - 1, 38, 3, 19); rect('#46474c', x - 1, 38, 1, 18); }
   }
+  const glow = (x, y) => waves.push({ x, y, r: 0 });
 
   return {
     tone: () => 'dark',
-    rate: 60,
-    label: () => (playing ? 'stop' : 'play'),
-    get extra() {
-      return [
-        { label: 'random', run() { on = on.map((r, y) => r.map((_, x) => hash(Date.now() % 9973 + y * 31 + x) > 0.78)); touched = true; save(); } },
-        { label: 'dark', run() { on = on.map((r) => r.map(() => false)); touched = true; save(); } },
-      ];
-    },
-    busy: () => playing,
-    leave() { playing = false; },
-    act() { playing = !playing; beat = -1; env.tick = 0; env.say(playing ? 'cityPlay' : 'cityStop'); },
-    click(px, py) {
-      const { x, y } = tower(), c = Math.floor((px - x - 2) / 9), r = Math.floor((py - y - 2) / 8);
-      if (c < 0 || c >= COLS || r < 0 || r >= ROWS) return;
-      on[r][c] = !on[r][c]; touched = true; save();
-      if (on[r][c]) env.beep(SCALE[r], 0.2, { type: 'triangle', vol: 0.1 });
-    },
-    step() {
-      if (!playing || env.tick % 4) return;
-      beat = (beat + 1) % (COLS * 4);
-      // 按了“播放”就是想听，所以这里不看静音开关
-      const col = beat % COLS;
-      on.forEach((r, y) => r[col] && tone(SCALE[y], 0.35, { type: 'triangle', vol: 0.1 }));
-      if (col === 0 || col === 5) BASS[beat >> 3].forEach((f) => tone(f, 0.55, { type: 'triangle', vol: 0.05 }));
-      if (col % 4 === 2) tone(BASS[beat >> 3][0] / 2, 0.1, { vol: 0.03 });
-      if (beat === COLS * 4 - 1 && touched && on.flat().some(Boolean)) { touched = false; env.win('bulb'); }
-    },
+    cast() { const { W } = env, small = W < 220, lo = small ? 12 : W * 0.2, hi = W - 14; return [{ who: 'girl', x: small ? 24 : W * 0.57, y: 70, lo, hi }, { who: 'yaya', x: small ? 74 : W * 0.72, y: 69, lo, hi, flip: true }, { who: 'xian', x: small ? 50 : W * 0.64, y: 72, lo, hi }, { who: 'wang', x: small ? 104 : W * 0.8, y: 74, lo, hi }, ...(small ? [] : [{ who: 'radio', x: W * 0.9, y: 71, lo, hi }])]; },
+    step() { for (const w of waves) w.r += 3; waves = waves.filter((w) => w.r < 170); if (env.every(200, 120)) glow(rand(0, env.W), rand(14, 40)); },
+    click: glow,
     draw() {
-      const { x, y } = tower(), W = env.W, col = beat % COLS;
-      skyline();
-      rect('#3946a8', x - 2, y - 2, 78, 60); rect('#0a1030', x, y, 74, 58);
-      rect('#3946a8', x + 34, y - 9, 6, 7); rect(env.tick % 20 < 10 ? '#ff6b81' : '#5a2a44', x + 36, y - 11, 2, 2);
-      // 楼顶四盏灯轮流亮，对应四个和弦
-      for (let i = 0; i < 4; i++) rect(playing && beat >> 3 === i ? '#fff1a8' : '#3946a8', x + 6 + i * (i > 1 ? 18 : 8), y - 5, 3, 3);
-      for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
-        const hot = playing && c === col, wx = x + 2 + c * 9, wy = y + 2 + r * 8;
-        rect(on[r][c] ? (hot ? '#ffffff' : '#ffd97a') : hot ? '#3f56b8' : '#1c2660', wx, wy, 7, 6);
-        if (on[r][c] && !hot) rect('#fff1a8', wx + 1, wy + 1, 3, 2);
-      }
-      // 天桥
-      rect('#33415f', 0, 68, W, 28); rect('#44557a', 0, 68, W, 2);
-      for (let i = 0; i < W; i += 5) rect(hash(i) > 0.5 ? '#3b4a6b' : '#2c3853', i, 73 + hash(i + 3) * 18, 4);
-      for (const ry of [52, 58, 63]) rect('#05081a', 0, ry, W, 2);
-      for (let i = 6; i < W; i += 26) { rect('#05081a', i, 50, 3, 19); }
-      const hop = playing && beat % 2 === 0 ? 1 : 0;
-      env.girl(x - 17 < 2 ? 6 : x - 26, 54 - hop, { flip: true });
-      paint('cat', x + 80 > W - 16 ? W - 20 : x + 80, 73 - (playing && !hop ? 1 : 0));
+      const { W, tick } = env;
+      env.still('city', backdrop);
+      env.clip(0, 5, W, 35, () => {
+        const n = lights.length;
+        for (let i = 0; i < n / 9; i++) { const l = lights[Math.floor(hash(i + (tick >> 2) * 13) * n)]; rect(hash(i) > 0.5 ? '#04040c' : '#ffffff', l[0], l[1]); }
+        for (const w of waves) for (const [x, y] of lights) { const d = Math.hypot(x - w.x, (y - w.y) * 1.4); if (d < w.r && d > w.r - 26) rect(d > w.r - 9 ? '#ffffff' : '#a5aaff', x, y); }
+      });
+      for (let i = 0; i < W / 7; i++) if (hash(i + (tick >> 2)) > 0.6) rect('#ffffff', hash(i + 60 + (tick >> 2)) * W, -4 + hash(i + 80) * 9);
+      if (tick % 24 < 12) rect('#ff5c7a', towerX() + 18, -15, 2, 1);
+      const r = env.folk.get('radio'); if (r && tick % 16 < 8) rect('#c5d0ff', r.x + 8, r.y - 13 - (tick % 8), 2, 2);
     },
   };
 }

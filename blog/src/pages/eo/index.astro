@@ -1,0 +1,14 @@
+---
+import Base from '../../layouts/Base.astro';
+import Hero from '../../components/Hero.astro';
+import site from '../../data/site.json';
+const pages = [['/eo/posts/friends/', 'Miaj amikoj', 'Esperanto'], ['/en-us/posts/introduction/', 'Kiu mi estas', 'en la angla'], ['/en-us/posts/contact/', 'Kontaktu min', 'en la angla']];
+---
+<Base lang="eo" home description={site.motto[2]}>
+  <Hero lang="eo" />
+  <div class="wrap">
+    <div class="section-head"><h2>Komencu ĉi tie</h2><a class="px" href="/posts/">Arkivo (en la ĉina)</a></div>
+    <div class="trio">{pages.map(([href, t, note]) => <article class="card box"><h2><a href={href}>{t}</a></h2><p>{note}</p></article>)}</div>
+  </div>
+</Base>
+<style>.trio { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 27px; }</style>

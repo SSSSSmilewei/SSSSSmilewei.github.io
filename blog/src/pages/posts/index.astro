@@ -7,9 +7,9 @@ const words = posts.reduce((a, p) => a + countWords(p.body), 0);
 const year = (d: Date) => formatDate(d).slice(0, 4);
 const years = [...new Set(posts.map((p) => year(p.data.date)))];
 ---
-<Base title="文章" description={`全部 ${posts.length} 篇文章`}>
+<Base title="归档" description={`全部 ${posts.length} 篇文章`}>
   <div class="wrap">
-    <div class="section-head"><h1>文章</h1><span class="px sub">{posts.length} 篇，共 {words.toLocaleString('zh-CN')} 字</span></div>
+    <div class="section-head"><h1>归档</h1><span class="px sub">{posts.length} 篇，共 {words.toLocaleString('zh-CN')} 字</span></div>
     <ul class="chips">{tags.map(([t, n]) => <li><a class="chip" href={tagUrl(t)}>#{t} {n}</a></li>)}</ul>
     {years.map((y) => <section>
       <h2>{y}</h2>

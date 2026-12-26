@@ -29,7 +29,7 @@ Saluton! Mi estas **Smilewei**.👋
 
 我喜欢人文社会科学，~~如果你在2022年之前认识我，可能记得我当网左网哲的黑历史~~。认真而言，我现在会有在的想找回曾经学习研究哲学社科的热情，或许你会重新看到我发表的暴论（？）
 
-我喜欢[术力口](https://mzh.moegirl.org.cn/VOCALOID)、[电子乐](https://zh.moegirl.tw/%E7%94%B5%E5%AD%90%E9%9F%B3%E4%B9%90)、[后朋克](https://zh.wikipedia.org/wiki/%E5%BE%8C%E9%BE%90%E5%85%8B)和[音Mad](https://zh.moegirl.tw/%E9%9F%B3MAD)，但是并没有混其中的任何圈子，也不是某位创作者的粉丝，我只是单纯的喜欢这些作品而已。你可以看看我的安利列表来理解我不小众也不独特的品味（xx）
+我喜欢[术力口](https://mzh.moegirl.org.cn/VOCALOID)、[电子乐](https://zh.moegirl.tw/%E7%94%B5%E5%AD%90%E9%9F%B3%E4%B9%90)、[后朋克](https://zh.wikipedia.org/wiki/%E5%BE%8C%E9%BE%90%E5%85%8B)和[音Mad](https://zh.moegirl.tw/%E9%9F%B3MAD)，但是并没有混其中的任何圈子，也不是某位创作者的粉丝，我只是单纯的喜欢这些作品而已。
 
 计算机科学方面，事实上我在很久之前就感兴趣并学习过，但从未深入。现在的我的确是一个新手，努力记录我在学习中的点点滴滴。
 

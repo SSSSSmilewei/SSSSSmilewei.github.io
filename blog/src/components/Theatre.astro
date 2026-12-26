@@ -1,0 +1,56 @@
+---
+import site from '../data/site.json';
+import Greeting from './Greeting.astro';
+import { UI, type Lang } from '../i18n';
+const { lang = 'zh' } = Astro.props as { lang?: Lang };
+const i18n = (zh: string, en: string, eo: string) => ({ zh, en, eo })[lang];
+const intro = lang === 'zh' ? site.intro : lang === 'eo' ? [site.intro[1], site.intro[3]]
+  : ['Hi, you can call me Smilewei or Shanmeow!', site.intro[1], 'Here is a paradise for those who are recovering from mental illness. Thank you for your visit.'];
+// 场景的名字，用来换场
+const names = { pier: '栈桥', iwashi: '沙丁鱼车站', tuna: '客厅', hole: '洞', city: '灯海', station: '末班车', vow: '白纱', stream: '溪流', door: '黑门' };
+const lines = [...intro.map((t) => ({ t })), ...site.song.map((s) => ({ t: s.ja, sub: lang === 'zh' ? s.zh : '', ja: true }))];
+// 每个场景的第一句。场景本身在 src/scripts/scenes/
+const mood = {
+  pier: intro[0],
+  iwashi: i18n('沙丁鱼从土里长出来了。', 'Sardines are growing out of the ground.', 'Sardinoj kreskas el la tero.'),
+  tuna: i18n('金枪鱼朝这边飞过来了！', 'The tuna are flying right at us!', 'La tinusoj flugas rekte al ni!'),
+  hole: i18n('公园里有一个没见过的洞。', 'A hole you have never seen before.', 'Truo, kiun vi neniam vidis antaŭe.'),
+  city: i18n('这里没有朝霞，也没有晚霞。', 'No sunrise and no sunset here.', 'Ĉi tie estas nek matenruĝo nek vesperruĝo.'),
+  station: i18n('这一站的名字，谁都读不出来。', 'Nobody can read the name of this station.', 'Neniu povas legi la nomon de ĉi tiu stacio.'),
+  vow: i18n('无论疾病还是健康。', 'In sickness and in health.', 'En malsano kaj en sano.'),
+  stream: i18n('骗你的，我们不去看电影。脱下你的鞋子吧，我们要穿过溪流了。', 'I lied, we are not going to the movies. Take off your shoes, we are crossing the stream.', 'Mi mensogis, ni ne iras al la kino. Demetu viajn ŝuojn, ni transiros la rojon.'),
+  door: i18n('你不想知道里面有什么吗？', "Don't you wonder what's inside?", 'Ĉu vi ne scivolas, kio estas interne?'),
+};
+---
+<section class="hero">
+  <canvas id="scene" role="img" aria-label={UI[lang].scene}></canvas>
+  <div class="title"><h1><Greeting lang={lang} /></h1></div>
+  <div class="bubble box" id="bubble" aria-hidden="true"><p id="line"></p><p class="sub" id="line-sub"></p></div>
+  <script type="application/json" id="lines" set:html={JSON.stringify({ mood, lines }).replaceAll('<', '\\u003c')} />
+</section>
+<div class="wrap picks" id="picks" role="group" aria-label="换一个场景">{Object.entries(names).map(([k, v]) => <button class="btn box" type="button" data-scene={k} aria-pressed="false">{v}</button>)}</div>
+<script>import '../scripts/theatre.js';</script>
+<style>
+  .hero { position: relative; }
+  /* 高度由 stage.js 按整数倍像素算，这里先占个差不多的位置 */
+  #scene { display: block; width: 100%; height: max(336px, min(29vw, 57vh)); image-rendering: pixelated; background: var(--shadow); touch-action: manipulation; }
+  #scene.grab { cursor: grab; } #scene.grabbing { cursor: grabbing; }
+  .title { position: absolute; z-index: 1; top: 0; left: 0; pointer-events: none; color: #17365e; }
+  .hero[data-tone='dark'] .title { color: #fff; text-shadow: 3px 3px 0 #0b1a38; }
+  .title h1 { font-size: var(--f-xxl); line-height: 1.3; }
+  .picks { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-block: 84px 0; }
+
+  /* 自言自语的小气泡：慢慢出现，停很久，再淡掉 */
+  .bubble { position: absolute; z-index: 2; left: 0; top: -15px; width: max-content; max-width: 228px; padding: 6px 10px; pointer-events: none; font: var(--f-s) / 1.6 var(--pixel); opacity: 0; transition: opacity 1.2s steps(6); box-shadow: 3px 3px 0 var(--hard); }
+  .bubble.on { opacity: 1; }
+  .bubble p { margin: 0; min-height: 1.6em; } .bubble .sub:empty { display: none; }
+  .bubble::after { content: ''; position: absolute; left: calc(50% - 6px); bottom: -9px; width: 12px; height: 9px; background: var(--paper); border: solid var(--line); border-width: 0 3px 3px; }
+
+  @media (min-width: 900px) { :global(.top:has(+ main .hero)) { margin-bottom: -102px; } }
+  @media (min-width: 1001px) { :global(.top:has(+ main .hero)) { margin-bottom: -174px; } }
+  @media (max-width: 899px) {
+    .hero { display: flex; flex-direction: column; }
+    .title, .hero[data-tone='dark'] .title { position: static; order: -1; width: calc(100% - 36px); margin: 3px auto 15px; color: var(--ink); text-shadow: none; }
+    .title h1 { font-size: 24px; }
+  }
+</style>

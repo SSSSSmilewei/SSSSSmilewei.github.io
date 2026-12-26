@@ -33,15 +33,38 @@ npm run dev
 
 | 想改 | 文件 |
 | --- | --- |
-| 开场白、歌词、社交链接 | `src/data/site.json` |
-| 友链、安利 | 后台里改，或 `src/data/*.json` |
+| 开场白、歌词、座右铭 | `src/data/site.json` |
+| 按钮等界面文字（中、英、世界语） | `src/i18n.ts` |
+| 友链 | 后台里改，或 `src/data/*.json` |
 | 颜色、字号 | `src/styles/global.css` 开头 |
 | 像素画 | `src/scripts/sprites.js`，改完跑 `node scripts/build-sprites.mjs` |
-| 头像、照片墙 | 后台里改，或 `src/data/avatars.json`、`photos.json` |
-| 首页的场景和小游戏 | `src/scripts/scenes/`，一个场景一个文件；收藏品在 `items.js` |
+| 照片墙 | 后台里改，或 `src/data/photos.json` |
+| 头像 | `public/images/avatar-pixel.png` |
+| 首页横幅（背景、人和猫）和小剧场 `/play/`（有角色和字） | `src/scripts/scenes/`，一个场景一个文件；她说的话在 `src/components/Theatre.astro` |
+| 底栏的海 | `src/scripts/sea.js` |
+| 人和猫的动作（站、走、跑、坐、抱……） | `src/scripts/rig.js`：人有正面、侧面、背面三个角度；头、手、腿、尾巴是分开的组件，一个动作就是一组关节位置 |
+| 角色在画面里走动、被拖起来 | `src/scripts/folk.js` |
+| 头像、鱼和其他小东西的图 | `src/scripts/sprites.js`（围笑、戴蝙蝠发饰的婭婭、仙仙、旺旺、鱼……） |
+| 会动的 Saluton 标题（按词拖动） | `src/scripts/words.js` |
+| 横幅底下的云海、页面两边的小岛 | `src/scripts/drift.js` |
+| 地球仪和语言菜单 | `src/scripts/globe.js`、`src/components/LangShop.astro` |
 | 根域名那页的插画 | `scripts/build-home.mjs`，图片会写进 `../home` |
-| 升级像素字体，或改了 `../home/index.html` 的字 | `scripts/build-fonts.py` |
+| 评论、划线 | 页面 `src/scripts/annotate.js`，后端 `worker/index.js` |
+
+## 评论和划线
+
+读者用 GitHub 登录，只读取公开的编号和名字。数据存在 Cloudflare D1。没配置时文章照常显示，评论区不出现。
+
+第一次部署前要做：
+
+1. 在 <https://github.com/settings/developers> 新建 OAuth App，回调地址填 `https://blog.shanmoew-denied.win/api/callback`，记下 Client ID，生成一个 Client Secret。
+2. `npx wrangler d1 create smilewei-blog`，把得到的 `database_id` 填进 `wrangler.jsonc`。
+3. `npx wrangler d1 migrations apply smilewei-blog --remote`
+4. 部署后逐个运行 `npx wrangler secret put 名字`：`GITHUB_CLIENT_ID`、`GITHUB_CLIENT_SECRET`、`SESSION_SECRET`（随便一长串，比如 `openssl rand -hex 32` 的结果）。
+
+站长（`wrangler.jsonc` 里的 `OWNER_ID`）登录后可以删任何评论。
 
 ## 许可
 
-`public/fonts` 里的 Mizu Pixel 是 [Fusion Pixel](https://github.com/TakWolf/fusion-pixel-font) 的切片改名版，按 SIL OFL 1.1 发布，见 `public/fonts/OFL.txt`。
+- 界面字体 [Zpix 最像素](https://github.com/SolidZORO/zpix-pixel-font)：个人项目免费，商用要买授权。不允许修改或拆分，所以整个文件原样使用。
+- 正文字体 [霞鹜文楷](https://github.com/lxgw/LxgwWenKai)：SIL OFL 1.1。

@@ -1,0 +1,38 @@
+---
+// 语言：页头是一颗小地球，点开是一颗大地球，指到哪种语言就转到哪里
+import { UI, switchTo } from '../i18n';
+const { lang, base } = Astro.props;
+const goods = [
+  { sign: '简', name: '简体中文', hl: 'zh-CN', href: switchTo('zh', base), trad: '0', at: [35, 105] },
+  { sign: '繁', name: '繁體中文', hl: 'zh-TW', href: switchTo('zh', base), trad: '1', at: [23, 121] },
+  { sign: 'En', name: 'English', hl: 'en', href: switchTo('en', base), at: [37, -120] },
+  { sign: 'Eo', name: 'Esperanto', hl: 'eo', href: switchTo('eo', base) }, // 没有自己的国家，所以不钉在哪里：整颗地球转起来，到处亮灯
+];
+const now = { zh: '简', en: 'En', eo: 'Eo' }[lang as 'zh'], label = UI[lang as 'zh'].lang;
+---
+<div class="lang" data-keep>
+  <button class="btn box" type="button" id="lang" aria-expanded="false" aria-controls="shop" aria-label={label} title={label}><canvas width="13" height="13"></canvas></button>
+  <div class="shop box" id="shop">
+    <canvas class="globe" width="57" height="60" aria-hidden="true"></canvas>
+    <ul>{goods.map((g, i) => <li style={`--i:${i}`}><a href={g.href} hreflang={g.hl} lang={g.hl} data-trad={g.trad} data-lat={g.at?.[0]} data-lon={g.at?.[1]} aria-current={g.sign === now ? 'true' : undefined}><b>{g.sign}</b><span>{g.name}</span></a></li>)}</ul>
+  </div>
+</div>
+<style>
+  .lang { position: relative; }
+  .btn canvas { width: 26px; height: 26px; image-rendering: pixelated; }
+  /* 从地球按钮的位置一圈圈张开，合上时原路收回去 */
+  .shop { position: absolute; z-index: 1; right: 0; top: calc(100% + 15px); display: grid; grid-template-columns: 171px 1fr; align-items: center; gap: 12px; width: 372px; padding: 12px; visibility: hidden; clip-path: circle(0 at calc(100% - 21px) -15px); transition: clip-path .22s steps(8), visibility 0s .22s; }
+  .shop.open { visibility: visible; clip-path: circle(150% at calc(100% - 21px) -15px); transition: clip-path .42s steps(16); }
+  .globe { width: 171px; height: 180px; image-rendering: pixelated; }
+  .open .globe { animation: drop .5s steps(12) both; }
+  @keyframes drop { 0% { transform: translateY(-120px); } 55% { transform: translateY(9px); } 75% { transform: translateY(-9px); } 100% { transform: none; } }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .open li { animation: slide .3s steps(8) both; animation-delay: calc(.12s + var(--i) * .06s); }
+  @keyframes slide { from { transform: translateX(60px); opacity: 0; } }
+  a { display: flex; align-items: center; gap: 9px; min-height: 42px; padding: 3px 9px; color: var(--ink); text-decoration: none; border: 3px solid transparent; }
+  a:hover, a:focus-visible { background: var(--well); border-color: var(--shadow); color: var(--ink); }
+  a[aria-current] { background: var(--pink-bg); border-color: var(--line); }
+  b { flex: none; width: 30px; text-align: center; white-space: nowrap; font: 24px / 1.2 var(--pixel); font-weight: 400; } span { font: var(--f-s) / 1.4 var(--pixel); }
+  @media (max-width: 720px) { .shop { right: -45px; width: min(351px, 100vw - 24px); grid-template-columns: 143px 1fr; gap: 6px; } .globe { width: 143px; height: 150px; } }
+  @media (prefers-reduced-motion: reduce) { .shop, .shop.open { transition: none; } .open .globe, .open li { animation: none; } }
+</style>

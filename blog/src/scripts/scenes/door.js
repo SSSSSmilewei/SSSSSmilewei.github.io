@@ -1,82 +1,74 @@
-// 草地上的黑门：你不想知道里面有什么吗？六种，看全了才算完
-import { PAL } from '../sprites.js';
-import { hash } from '../stage.js';
+// don't you wonder what's inside?：草坡、一大团积云、一块纯黑。鼠标靠近时里面才睁眼
+import { hash, noise, pick, rand, tint } from '../util.js';
 
-const KINDS = ['eyes', 'pudding', 'again', 'cats', 'sea', 'none'];
-const DW = 28, DH = 38, GROUND = 72;
+const DW = 30, DH = 39, GROUND = 72;
+// 云的轮廓：离门中心的横向距离、高度、半径
+const PUFFS = [[7, 0, 15], [-7, 9, 16], [21, 10, 15], [2, 26, 24], [-21, 48, 15], [-27, 20, 6], [40, 28, 10], [41, 48, 13], [20, 52, 19], [-17, 63, 11], [36, 64, 12], [-31, 46, 7]];
 
 export default function door(env) {
-  const { rect, paint, ctx, blob } = env;
-  let t = 0, kind = null, seen;
-  try { seen = JSON.parse(localStorage.getItem('door')) ?? []; } catch { seen = []; }
-  if (!Array.isArray(seen)) seen = [];
-  const dx = () => Math.round(env.W * (env.W < 220 ? 0.62 : 0.74)) - DW / 2;
-  const WALK = 26, INSIDE = 60, DONE = 190;
+  const { rect, line } = env;
+  let out = [], birth = 0, wind = 0;
+  const dx = () => Math.round(env.W * (env.W < 220 ? 0.66 : 0.78));
+  const hill = (x) => GROUND - 1 + Math.pow((x - dx()) / env.W, 2) * 16;
+  const front = (x) => 80 + Math.sin((x / env.W) * 3 + 2.6) * 5;
 
-  function reveal() {
-    const fresh = !seen.includes(kind);
-    if (fresh) { seen.push(kind); try { localStorage.setItem('door', JSON.stringify(seen)); } catch { /* 存不了也能看 */ } }
-    env.beep({ eyes: 90, pudding: 660, again: 330, cats: 880, sea: 220, none: 60 }[kind], 0.5, { type: 'triangle', vol: 0.12 });
-    env.say(`door_${kind}`, { n: seen.length, all: KINDS.length });
-    if (fresh && seen.length === KINDS.length) env.win('square');
+  function scenery() {
+    const { W, H, TOP } = env, x0 = dx();
+    for (let y = TOP; y < 86; y++) for (let x = 0; x < W; x++) rect(tint(['#2f5f98', '#3f70a8', '#5080b4', '#6590bd', '#7c9fc4', '#93adc9', '#a7b8cd'], (y - TOP) / 105 + (noise(x / 60, y / 5) - 0.5) * 0.32, x, y), x, y);
+    // 积云：右上受光，左下发灰
+    const solid = (x, y) => { let v = -1; for (const [px, py, r] of PUFFS) v = Math.max(v, 1 - Math.hypot(x - x0 - px, y - py) / r); return v + (noise((x - x0) / 7 + 60, y / 7) - 0.5) * 0.75; };
+    for (let y = TOP; y < 80; y++) for (let x = Math.max(0, x0 - 48); x < Math.min(W, x0 + 66); x++) {
+      const v = solid(x, y); if (v < 0.02) continue;
+      const lit = (v - solid(x + 3, y - 3)) * 1.5, soft = noise((x - x0) / 5 + 9, y / 5 + 30);
+      rect(tint(['#7f8597', '#979aa9', '#b3b1ba', '#cdc7ca', '#e3dcd9', '#f3eeea', '#ffffff'], 0.66 + lit + (soft - 0.5) * 0.6 - Math.max(0, y - 34) / 190 - Math.max(0, x - x0 - 14) / 160 + (v < 0.12 ? 0.1 : 0), x, y), x, y);
+    }
+    for (let x = 0; x < W; x++) {
+      const a = Math.round(hill(x)), b = Math.round(front(x));
+      for (let y = a; y < H; y++) { const near = y >= b; rect(tint(near ? ['#2f5f14', '#42781c', '#578f28', '#6ea636'] : ['#5f9a30', '#77b03c', '#8fc24c', '#a9d165'], noise(x / (near ? 5 : 9), y / 2.2 + (near ? 70 : 0)) * 0.85 + (hash(x * 5 + y * 31) - 0.5) * 0.3 + (near ? (b - y) / 60 : (a - y) / 40) + 0.12, x, y), x, y); }
+      rect('#c2e07f', x, a); rect('#356a18', x, b - 1);
+    }
+    for (let i = 0; i < 40; i++) rect(i % 3 ? '#c9dc9a' : '#eef3d6', x0 + 20 + i * 0.9, 77 + i * 0.33 + Math.sin(i / 6), 2); for (let i = 0; i < 26; i++) rect('#a9d165', x0 - 4 - i * 0.5, 74 + i * 0.25, 2);
+    if (env.phase !== 'day') env.shade(env.phase === 'night' ? '#4c5fa0' : '#ffc9b0');
+    if (env.phase === 'night') for (let i = 0; i < W / 5; i++) { const x = Math.floor(hash(i + 5) * W), y = TOP + Math.floor(hash(i + 9) * 60); if (solid(x, y) < -0.1) rect(i % 5 ? '#a9c6e4' : '#fff1a8', x, y); }
+    // 门：一圈发白的光，中间什么都没有
+    const l = x0 - DW / 2, t = GROUND - DH;
+    for (let y = -4; y < DH; y++) for (let x = -4; x < DW + 4; x++) { const d = Math.max(-x, x - DW + 1, -y, 0); if (d && hash(x * 3 + y * 17) < 1.2 - d * 0.28) rect(d < 3 ? '#ffffff' : '#efeaf0', l + x, t + y); }
+    rect('#000000', l, t, DW, DH); for (let i = 0; i < 14; i++) line('#1c3a0c', l + 4 + i * 1.6, GROUND, l + 3 + i * 1.6 + hash(i) * 3, GROUND + 1);
   }
-
-  /** 门和草地；门里面还能再画一遍，所以按比例来 */
-  function meadow(W, x, y, w, h, deep) {
-    const c = { day: ['#3f6fb0', '#6d95cc', '#a9c4e4', '#7fbf4f', '#5a9a3c'], dusk: ['#6a5a9c', '#b27fae', '#f3bfb0', '#9aa84e', '#6f8440'], night: ['#0b1a38', '#132a54', '#1f4174', '#2f6650', '#214a40'] }[env.phase];
-    rect(c[0], x, y, w, h); rect(c[1], x, y + h * 0.35, w, h); rect(c[2], x, y + h * 0.62, w, h);
-    const s = h / 96, cx = x + w * (deep || W < 220 ? 0.62 : 0.74), cloud = env.phase === 'night' ? ['#3a5580', '#5c79a8', '#7f9cc8'] : env.phase === 'dusk' ? ['#d59ab8', '#ffc9d2', '#fff0ea'] : ['#b9c8dc', '#e6eef8', '#ffffff'];
-    for (const [k, col] of cloud.entries()) for (const [bx, by, r] of [[0, 20, 16], [-17, 34, 14], [16, 32, 15], [-6, 44, 20], [22, 50, 17], [-28, 56, 12], [36, 60, 12], [0, 62, 24]]) blob(col, Math.round(cx + (bx - k * 2) * s + Math.sin(env.tick / 60) * s), Math.round(y + (by - k * 2) * s), Math.max(1, Math.round((r - k * 4) * s)));
-    for (let i = 0; i < w; i++) { const top = y + (GROUND - 4 + Math.sin((i / w) * Math.PI) * -4 + 3) * s; rect(c[3], x + i, top, 1, y + h - top); const low = y + (84 + Math.sin(i / 23 / s) * 3) * s; rect(c[4], x + i, low, 1, y + h - low); }
-    if (!deep) for (let i = 0; i < w / 4; i++) rect(i % 2 ? c[3] : c[4], hash(i) * w, 76 + hash(i + 8) * 18, 1, 2);
-    return { x: cx - (DW / 2) * s, y: y + (GROUND - DH) * s, w: DW * s, h: DH * s };
-  }
-
-  function inside(b) {
-    rect('#ffffff', b.x - 1, b.y - 1, b.w + 2, b.h + 1); rect('#000000', b.x, b.y, b.w, b.h);
-    if (!kind || t < INSIDE - 24) return;
-    const k = t - INSIDE;
-    ctx.save(); ctx.beginPath(); ctx.rect(b.x, b.y, b.w, b.h); ctx.clip();
-    if (k >= 0 && kind === 'again') { let r = { x: b.x, y: b.y, w: b.w, h: b.h }; for (let i = 0; i < 3 && r.w > 3; i++) { const o = r; ctx.beginPath(); ctx.rect(Math.round(o.x), Math.round(o.y), Math.round(o.w), Math.round(o.h)); ctx.clip(); r = meadow(0, Math.round(o.x), Math.round(o.y), Math.round(o.w), Math.round(o.h), true); rect('#fff', r.x - 1, r.y - 1, r.w + 2, r.h + 1); rect('#000', r.x, r.y, r.w, r.h); } }
-    else if (k >= 0 && kind === 'sea') { rect('#2c5a8f', b.x, b.y, b.w, b.h); rect('#6eaad6', b.x, b.y, b.w, 8); for (let i = 0; i < 6; i++) rect('#a6d8f7', b.x + ((hash(i) * 28 + env.tick / 3) % 28), b.y + 6 + hash(i + 4) * 30, 4); }
-    // 先睁开眼睛，再决定里面是什么
-    else if (k < 0 || kind === 'eyes') { const open = Math.min(5, Math.max(1, k + 24)), wide = env.tick % 50 < 2 ? 1 : open; for (const ex of [6, 16]) { rect('#fff', b.x + ex, b.y + 14 - wide / 2, 7, wide + 2); if (wide > 2) rect('#000', b.x + ex + 2 + (k > 40 ? 1 : 0), b.y + 14 - wide / 2 + 1, 3, wide); } }
-    ctx.restore();
+  function visit() {
+    const kind = pick(['sardine', 'pudding', 'goldfish', 'flower', 'bat']), n = { sardine: 7, pudding: 2, goldfish: 5, flower: 16, bat: 6 }[kind];
+    birth = 20;
+    for (let i = 0; i < n; i++) out.push({ kind, x: dx() - 4, y: kind === 'pudding' ? 70 : rand(38, 62), t: -i * 6, v: rand(1.1, 1.9), s: rand(0, 6) });
   }
 
   return {
     tone: () => 'dark',
-    rate: 50,
-    label: () => (t ? 'back' : 'look'),
-    busy: () => t > 0,
-    act() {
-      if (t) { t = 0; kind = null; env.say('door'); return; }
-      const left = KINDS.filter((k) => !seen.includes(k)), from = left.length ? left : KINDS;
-      kind = from[Math.floor(Math.random() * from.length)]; t = 1; env.say('doorGo');
-    },
-    click(x, y) { if (!t && x > dx() - 4 && x < dx() + DW + 4 && y > 28) this.act(); },
+    mouth: () => [dx(), GROUND - 20],
+    cast() { const { W } = env, small = W < 220, lo = 14, hi = small ? W - 14 : dx() - 24, at = (k) => (x) => Math.max(hill(x), 72) + k; return [{ who: 'girl', x: small ? 20 : W * 0.55, y: at(13), lo, hi: W - 14, flip: true }, { who: 'yaya', x: small ? 46 : W * 0.63, y: at(12), lo, hi: W - 14, flip: true }, { who: 'xian', x: small ? 70 : W * 0.48, y: at(15), lo, hi: W - 14, flip: true }, { who: 'wang', x: small ? 98 : W * 0.69, y: at(10), lo, hi: hi + 6, flip: true }]; },
     step() {
-      if (!t) return;
-      if (++t === INSIDE) reveal();
-      if (t > DONE) { t = 0; env.refresh(); }
+      if (birth) birth--;
+      wind *= 0.95;
+      for (const o of out) if (++o.t > 0) { o.x -= o.v; if (o.kind === 'flower') o.y += Math.sin(o.t / 6 + o.s) * 0.7 - 0.15; if (o.kind === 'bat') o.y -= 0.35; }
+      out = out.filter((o) => o.x > -20);
+      if (env.every(210, 130)) visit();
+    },
+    click(x, y) {
+      if (Math.abs(x - dx()) < DW / 2 + 3 && y > GROUND - DH - 3 && y < GROUND + 3) return visit();
+      if (y > GROUND) { wind = 1; env.puff(x, y, ['#a9d165', '#6ea636', '#ffb9c6', '#ffc94d'], 16, { v: 1.7, g: 0.08, life: 34 }); } else env.puff(x, y, ['#ffffff', '#f3eeea', '#cdc7ca'], 18, { v: 1.2, g: 0, life: 40, size: 2 });
     },
     draw() {
-      const b = meadow(env.W, 0, 0, env.W, env.H, false); b.x = dx(); b.y = GROUND - DH; b.w = DW; b.h = DH;
-      const start = b.x - (env.W < 220 ? 46 : 64), k = t - INSIDE;
-      const going = Math.min(1, t / WALK), back = Math.min(1, Math.max(0, (k - 20) / 30));
-      inside(b);
-      if (k >= 0) {
-        if (kind === 'pudding') paint('pudding', b.x + 9 - Math.min(26, k * 0.7), GROUND - 4 - Math.abs(Math.sin(k / 5)) * Math.max(0, 8 - k / 5));
-        if (kind === 'cats') for (let i = 0; i < 5; i++) { const go = Math.min(1, Math.max(0, (k - i * 9) / 50)); if (go > 0) paint('cat', b.x + 8 + (i % 2 ? -1 : 1) * go * (18 + i * 9), 62 + go * (i * 4)); }
-        if (kind === 'sea') for (let i = 0; i < 6; i++) { const f = k - i * 10; if (f > 0) paint('sardine', b.x + 8 - f * 1.3, 48 + (i % 3) * 7 + Math.sin(f / 5) * 3); }
-      }
-      // 走进去就看不见了，过一会儿再出来
-      if (t < WALK || k > 20) {
-        const x = k > 20 ? b.x + 4 - back * (b.x + 4 - start) : start + going * (b.x + 4 - start);
-        env.girl(x, 50 - ((t > 0 && t < WALK) || (back > 0 && back < 1) ? env.tick % 4 > 1 : 0), { flip: k <= 20 });
-      }
-      if (!t && env.W >= 220) paint('cat', start - 24, 72);
-      for (let i = 0; i < KINDS.length; i++) { rect(PAL.w, env.W - 10 - i * 8, 4, 6, 8); rect(seen.includes(KINDS[i]) ? PAL.y : '#000', env.W - 9 - i * 8, 5, 4, 7); }
+      const { W, tick, mouse, paint } = env, x = dx(), l = x - DW / 2, t = GROUND - DH;
+      env.still('scenery', scenery);
+      for (const [p, y, v] of [[0.02, 40, 0.05], [0.3, 0, 0.03], [0.5, 50, 0.07]]) { const cx = ((p * (W + 30) + tick * v) % (W + 30)) - 26; if (cx < x - 74) paint('cloud', cx, y, { pal: env.phase === 'night' ? { w: '#3f5c94', W: '#31497c' } : { w: '#c3cfdd', W: '#a3b4ca' } }); }
+      // 风吹过草地，一道一道的
+      for (let i = 0; i < W * 0.8; i++) { const gx = hash(i) * W, gy = GROUND + 2 + hash(i + 8) * 22; if (gy > hill(gx) + 1 && Math.sin(gx / 15 - tick / 6 + gy / 9) > 0.62 - wind * 0.7) rect(env.phase === 'night' ? '#4f7f80' : '#c2e07f', gx, gy, 1, 2); }
+      const near = mouse && Math.hypot(mouse.x - x, mouse.y - t - 18) < 34;
+      if (near && tick % 40 > 1) { const k = Math.max(-2, Math.min(2, (mouse.x - x) / 7)), q = Math.max(-1, Math.min(2, (mouse.y - t - 14) / 9)); for (const e of [6, 17]) { rect('#ffffff', l + e, t + 11, 7, 7); rect('#000000', l + e + 2 + k, t + 13 + q, 3, 4); } }
+      if (birth) for (let i = 0; i < 10; i++) rect('#3a3a48', l + 2 + hash(i + (tick | 0)) * (DW - 4), t + 2 + hash(i + 7 + (tick | 0)) * (DH - 4));
+    },
+    front() {
+      const { TOP, H, paint } = env, l = dx() - DW / 2;
+      env.clip(0, TOP, l + 6, H - TOP, () => { for (const o of out) if (o.t > 0) { const f = o.kind === 'pudding' ? Math.abs(Math.sin(o.t / 5)) * 7 : Math.sin(o.t / 6 + o.s) * 3; paint(o.kind === 'bat' && o.t % 6 < 3 ? 'batUp' : o.kind, o.x - o.v * env.a, o.y - f); } });
     },
   };
 }

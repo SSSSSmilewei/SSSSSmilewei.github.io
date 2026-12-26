@@ -3,3 +3,4 @@ dist/
 .astro/
 public/admin/cms/
 .wrangler/
+.dev.vars

@@ -30,7 +30,7 @@ Although I haven't touched it in a long time, there is no doubt that [**UNDERTAL
 
 I like social sciences. ~~If you knew me before 2022, you might remember my dark history of being an "Terminally Online Leftist" and "internet philosopher"~~. Seriously though, I now have some desire to regain my passion for studying philosophy and social sciences; perhaps you will see me posting hot takes again (?)
 
-I like [**Vocaloid**](https://en.wikipedia.org/wiki/Vocaloid), [**Electronic Music**](https://en.wikipedia.org/wiki/Electronic_music), [**Post-Punk**](https://en.wikipedia.org/wiki/Post-punk), and [**OtoMAD**](https://jp.wikipedia.org/wiki/OtoMAD), but I am not active in any of these communities, nor am I a fan of any specific creator. I just simply like these works. You can check my recommendation list to understand my unique taste (xx).
+I like [**Vocaloid**](https://en.wikipedia.org/wiki/Vocaloid), [**Electronic Music**](https://en.wikipedia.org/wiki/Electronic_music), [**Post-Punk**](https://en.wikipedia.org/wiki/Post-punk), and [**OtoMAD**](https://jp.wikipedia.org/wiki/OtoMAD), but I am not active in any of these communities, nor am I a fan of any specific creator. I just simply like these works.
 
 Regarding Computer Science, in fact, I was interested in and studied it a long time ago, but never went deep. The current me is indeed a novice, trying hard to record every bit of my learning journey.
 

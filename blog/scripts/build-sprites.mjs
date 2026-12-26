@@ -1,5 +1,7 @@
 // 从 src/scripts/sprites.js 的字符画生成 public/images 里的 PNG。改了素材后手动跑一次。
 import sharp from 'sharp';
+import { drawHead } from '../src/scripts/heads.js';
+import { Doll } from '../src/scripts/rig.js';
 import { PAL, SPRITES } from '../src/scripts/sprites.js';
 
 const out = new URL('../public/images/', import.meta.url).pathname;
@@ -20,23 +22,21 @@ async function save(rows, file, { scale = 1, flip = false, pal = PAL, pad = 0 } 
 }
 
 const night = { ...PAL, l: '#8cc4f0' };
-for (const [k, f] of Object.entries({ iconSun: 'sun', iconMoon: 'moon', iconSearch: 'search', iconFont: 'font', iconRod: 'rod', iconBasket: 'basket', iconTuna: 'tuna', iconHole: 'hole', iconCity: 'city', iconTrain: 'train', iconVeil: 'veil', iconStream: 'stream', iconDoor: 'door', iconNote: 'note' })) {
+for (const [k, f] of Object.entries({ iconSun: 'sun', iconMoon: 'moon', iconRss: 'rss' })) {
   await save(SPRITES[k], `icon-${f}.png`);
   await save(SPRITES[k], `icon-${f}-night.png`, { pal: night });
 }
 await save(SPRITES.cursor, 'cursor.png', { scale: 2 });
 await save(SPRITES.pointer, 'pointer.png', { scale: 2 });
 await save(SPRITES.sardine, 'fish-right.png', { flip: true });
-await save(SPRITES.cat, 'cat.png');
-
-// 波浪：32×8 一个周期，放大三倍用
-const waveRows = (c) => Array.from({ length: 8 }, (_, y) =>
-  Array.from({ length: 32 }, (_, x) => (y >= Math.round(3 + 2.6 * Math.sin((x / 32) * Math.PI * 2)) ? c : '.')).join(''));
-await save(waveRows('m'), 'wave.png');
-await save(waveRows('m'), 'wave-night.png', { pal: { ...PAL, m: '#2c5a8f' } });
 
 // 网站图标：角色的头
-const head = SPRITES.girl.slice(0, 16).map((r) => r.slice(0, 18));
-await save(head, '../favicon.png', { scale: 4 });
+const doll = new Doll();
+drawHead(doll, 'girl', 'F', 0, 0, '', 0, 'front');
+const at = [...doll.px].map(([k, c]) => [...k.split(',').map(Number), c]).filter(([, y]) => y < 21); // 鬓角垂下来的一截不要
+const [left, top] = [0, 1].map((i) => Math.min(...at.map((p) => p[i]))), side = Math.max(...[0, 1].map((i) => Math.max(...at.map((p) => p[i])))) - Math.min(left, top) + 1;
+const icon = Buffer.alloc(side * side * 4);
+for (const [x, y, c] of at) icon.set([...(c.startsWith('#') ? hex(c) : c.match(/\d+/g).map(Number)), 255], ((y - top) * side + x - left) * 4);
+await sharp(icon, { raw: { width: side, height: side, channels: 4 } }).resize({ width: side * 4, kernel: 'nearest' }).png({ palette: true }).toFile(out + '../favicon.png');
 
 // public/images/badge.png（88×31 友链徽章）是单独画好的，不由这里生成
