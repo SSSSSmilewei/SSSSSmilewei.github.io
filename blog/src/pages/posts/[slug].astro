@@ -6,7 +6,11 @@ import { countWords, formatDate, getPosts, plain, readMinutes, tagUrl } from '..
 
 export async function getStaticPaths() {
   const posts = await getPosts();
-  return posts.map((post, i) => ({ params: { slug: post.id }, props: { post, newer: posts[i - 1], older: posts[i + 1] } }));
+  // 上一篇、下一篇只在同一类里找
+  return posts.map((post) => {
+    const same = posts.filter((p) => p.data.kind === post.data.kind), i = same.indexOf(post);
+    return { params: { slug: post.id }, props: { post, newer: same[i - 1], older: same[i + 1] } };
+  });
 }
 const { post, newer, older } = Astro.props;
 const { title, date, author, summary, tags, cover } = post.data;

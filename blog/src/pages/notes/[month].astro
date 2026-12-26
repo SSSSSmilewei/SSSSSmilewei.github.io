@@ -1,7 +1,0 @@
----
-import NotesPage from '../../components/NotesPage.astro';
-import { getMonths } from '../../lib';
-// 最新一个月就是 /notes/ 本身
-export const getStaticPaths = async () => (await getMonths()).slice(1).map(([month]) => ({ params: { month } }));
----
-<NotesPage month={Astro.params.month} />

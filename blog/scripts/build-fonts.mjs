@@ -7,16 +7,13 @@ import { Converter } from 'opencc-js/cn2t';
 import subset from 'subset-font';
 
 const root = new URL('../', import.meta.url).pathname, out = `${root}src/fonts/`;
-const all = globSync('src/**/*.{astro,md,mdx,json,js,ts}', { cwd: root }).sort().filter((f) => !f.startsWith('src/fonts/'));
-const isNote = (f) => f.startsWith('src/content/notes/'), read = (fs) => fs.map((f) => readFileSync(root + f, 'utf8')).join('\n');
-const site = read(all.filter((f) => !isNote(f))), text = site + read(all.filter(isNote));
+const text = globSync('src/**/*.{astro,md,mdx,json,js,ts}', { cwd: root }).sort().filter((f) => !f.startsWith('src/fonts/')).map((f) => readFileSync(root + f, 'utf8')).join('\n');
 
 const latin = [...Array(0x250 - 0x20).keys()].map((i) => i + 0x20).filter((c) => c < 0x7f || c > 0x9f).map((c) => String.fromCodePoint(c)).join('') + '–—‘’“”„…•·€™←→↑↓';
-const used = new Set(text), base = new Set(site), cut = new Set(latin);
+const used = new Set(text), cut = new Set(latin);
 const chars = {
   latin, // 英文和世界语，几十 KB 以内，读者评论里也用得到，所以留全
-  main: [...base].filter((c) => !cut.has(c) && c.codePointAt(0) > 0x9f).sort().join(''),
-  notes: [...used].filter((c) => !base.has(c) && !cut.has(c) && c.codePointAt(0) > 0x9f).sort().join(''), // 只有猫爪印里用到的字，别的页面不用下载
+  main: [...used].filter((c) => !cut.has(c) && c.codePointAt(0) > 0x9f).sort().join(''),
   trad: [...new Set(Converter({ from: 'cn', to: 'tw' })(text))].filter((c) => !used.has(c) && !cut.has(c)).sort().join(''), // 切到繁体才会下载
 };
 

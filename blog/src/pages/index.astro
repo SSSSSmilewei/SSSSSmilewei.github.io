@@ -2,8 +2,8 @@
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import PostCard from '../components/PostCard.astro';
-import { NOTES, formatDate, getNotes, getPosts, getTags, plain, tagUrl } from '../lib';
-const posts = await getPosts();
+import { NOTES, formatDate, getArticles, getNotes, getTags, tagUrl } from '../lib';
+const posts = await getArticles();
 const tags = await getTags();
 const note = (await getNotes())[0];
 ---
@@ -19,7 +19,7 @@ const note = (await getNotes())[0];
       <ul class="tags">{tags.map(([t, n]) => <li><a class="btn box" href={tagUrl(t)}><span>{t}</span><span class="sub">{n}</span></a></li>)}</ul>
       {note && <>
         <div class="section-head"><h2>{NOTES}</h2><a class="px" href="/notes/">更多</a></div>
-        <div class="box note"><p>{plain(note.body).slice(0, 120)}</p><time class="px sub">{formatDate(note.data.date)}</time></div>
+        <a class="box note" href={`/posts/${note.id}/`}><b>{note.data.title}</b><span>{note.data.summary}</span><time class="px sub">{formatDate(note.data.date)}</time></a>
       </>}
     </aside>
   </div>
@@ -29,6 +29,6 @@ const note = (await getNotes())[0];
   aside { position: sticky; top: 78px; }
   .tags { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
   .tags .btn { width: 100%; justify-content: space-between; }
-  .note { padding: 15px 18px; } .note p { margin: 0 0 6px; }
+  .note { display: grid; gap: 6px; padding: 15px 18px; color: inherit; text-decoration: none; } .note b { color: var(--ink); } .note:hover b { color: var(--pink); }
   @media (max-width: 860px) { .home { grid-template-columns: minmax(0, 1fr); } aside { position: static; } .tags { display: flex; flex-wrap: wrap; } .tags .btn { width: auto; } }
 </style>

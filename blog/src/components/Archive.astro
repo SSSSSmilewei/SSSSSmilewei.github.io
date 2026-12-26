@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+import { NOTES, countWords, formatDate, getArticles, getNotes, getTags, tagUrl } from '../lib';
+// 归档的两类共用：/posts/ 是文章，/notes/ 是猫爪印
+const { kind } = Astro.props;
+const articles = await getArticles(), notes = await getNotes(), isNote = kind === 'note', posts = isNote ? notes : articles;
+const tags = await getTags();
+const words = posts.reduce((a, p) => a + countWords(p.body), 0);
+const year = (d: Date) => formatDate(d).slice(0, 4);
+const years = [...new Set(posts.map((p) => year(p.data.date)))];
+---
+<Base title={isNote ? `归档：${NOTES}` : '归档'} description={isNote ? '从推文、聊天记录、空间说说里整理出来的' : `全部 ${posts.length} 篇文章`} noindex={!posts.length}>
+  <div class="wrap">
+    <div class="section-head"><h1>归档</h1><span class="px sub">{posts.length} 篇，共 {words.toLocaleString('zh-CN')} 字</span></div>
+    <nav class="kinds" aria-label="归档分类">
+      <a class="btn box" href="/posts/" aria-current={isNote ? undefined : 'page'}>文章 {articles.length}</a>
+      <a class="btn box" href="/notes/" aria-current={isNote ? 'page' : undefined}>{NOTES} {notes.length}</a>
+    </nav>
+    {isNote && <p class="about">{posts.length ? '从推文、聊天记录、空间说说里整理出来的，篇末有原文链接。' : '还没有写过，等第一篇。'}</p>}
+    {!isNote && <ul class="chips">{tags.map(([t, n]) => <li><a class="chip" href={tagUrl(t)}>#{t} {n}</a></li>)}</ul>}
+    {years.map((y) => <section>
+      <h2>{y}</h2>
+      <ol class="box">{posts.filter((p) => year(p.data.date) === y).map((p) => <li><time class="px sub" datetime={p.data.date.toISOString()}>{formatDate(p.data.date).slice(5)}</time><a href={`/posts/${p.id}/`}>{p.data.title}</a>{isNote && p.data.summary && <span class="sum">{p.data.summary}</span>}</li>)}</ol>
+    </section>)}
+  </div>
+</Base>
+<style>
+  .kinds { display: flex; flex-wrap: wrap; gap: 15px; margin-bottom: 24px; }
+  .about { margin: 0; }
+  section h2 { margin: 42px 0 15px; }
+  ol { list-style: none; padding: 9px 24px; }
+  ol li { display: grid; grid-template-columns: 60px 1fr; gap: 12px; align-items: baseline; padding: 9px 0; }
+  ol li + li { border-top: 3px dashed var(--well); }
+  .sum { grid-column: 2; margin-top: -6px; font: 15px/1.7 var(--serif); color: var(--sub); }
+  ol a { color: var(--ink); text-decoration: none; }
+  ol a:hover { color: var(--pink); }
+</style>

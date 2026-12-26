@@ -29,33 +29,13 @@ collections:
     fields:
       - { name: title, label: 标题, widget: string }
       - { name: date, label: 日期, widget: datetime, input_timezone: Asia/Shanghai, default: '{{now}}' }
+      - { name: kind, label: 放在归档的哪一类, widget: select, default: post, required: false, options: [{ label: 文章, value: post }, { label: 猫爪印, value: note }] }
       - { name: summary, label: 摘要, widget: text, required: false }
       - { name: tags, label: 标签, widget: list, required: false }
       - { name: cover, label: 封面, widget: image, required: false }
       - { name: author, label: 作者, widget: string, required: false, hint: 自己写的不用填 }
       - { name: draft, label: 草稿（不发布）, widget: boolean, default: false, required: false }
       - { name: body, label: 正文, widget: markdown }
-
-  - name: notes
-    label: 猫爪印
-    folder: blog/src/content/notes
-    create: true
-    slug: '{{year}}{{month}}{{day}}-{{hour}}{{minute}}{{second}}'
-    identifier_field: date
-    summary: '{{date}}'
-    fields:
-      - { name: date, label: 时间, widget: datetime, input_timezone: Asia/Shanghai, default: '{{now}}' }
-      - { name: tags, label: 标签, widget: list, required: false }
-      - { name: source, label: 原文地址, widget: string, required: false, hint: 从别处搬来的才填 }
-      - { name: pics, label: 原文有几张图, widget: number, value_type: int, required: false }
-      - name: refs
-        label: 引用或回复了谁
-        widget: list
-        required: false
-        fields:
-          - { name: label, label: 说明, widget: string }
-          - { name: url, label: 地址, widget: string }
-      - { name: body, label: 内容, widget: markdown }
 
   - name: pages
     label: 固定页面

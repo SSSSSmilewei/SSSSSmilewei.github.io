@@ -16,6 +16,7 @@ const posts = defineCollection({
     author: optional,
     summary: optional,
     tags,
+    kind: z.string().nullish().transform((v) => (v === 'note' ? 'note' : 'post')), // 归档分两类：文章、猫爪印
     cover: optional,
     draft: z.boolean().default(false),
   }),
@@ -26,10 +27,4 @@ const pages = defineCollection({
   schema: z.object({ title: z.string(), summary: optional, lang: z.enum(['zh', 'en']).default('zh') }),
 });
 
-const notes = defineCollection({
-  loader: md('notes'),
-  // source：原文地址；refs：当时引用或回复的是哪一条；pics：原文带了几张图（图没搬过来）
-  schema: z.object({ date: z.coerce.date(), tags, source: optional, pics: z.number().nullish(), refs: z.array(z.object({ label: z.string(), url: z.string() })).nullish().transform((v) => v ?? []) }),
-});
-
-export const collections = { posts, pages, notes };
+export const collections = { posts, pages };
