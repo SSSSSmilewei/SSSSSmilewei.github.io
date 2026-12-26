@@ -44,7 +44,7 @@ function wrap([from, to], cls, run) {
   }
 }
 function drawLines() {
-  prose.querySelectorAll('.line').forEach((m) => m.replaceWith(...m.childNodes));
+  prose.querySelectorAll('mark.line').forEach((m) => m.replaceWith(...m.childNodes));
   prose.normalize();
   for (const m of marks) { const at = locate(m); if (at) wrap(at, m.mine ? 'mine' : '', (e) => menu(e, m)); }
   for (const c of comments) if (c.quote) { const at = locate(c); if (at) wrap(at, `said c${c.id}`, () => jump($(`#c${c.id}`))); }

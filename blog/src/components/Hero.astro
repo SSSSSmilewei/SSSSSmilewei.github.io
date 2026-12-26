@@ -46,5 +46,9 @@ const small = { zh: ['你好，我是围笑！', '谢谢你来到这里。'], en
     .hero { display: flex; flex-direction: column; }
     .title { position: static; order: -1; width: calc(100% - 36px); margin: 9px auto 24px; }
     .title .hi { white-space: normal; } .title .hi:last-child { margin-left: 0; }
+    /* 手机上翻译放大到看得清，也不再往两边偏那么多 */
+    .title, .hero.low .title { --s: var(--f-m); }
+    .title .hi:first-child small { margin: 12px 0 0 -20%; } .title .hi:last-child small { margin: 15px 0 0 10%; }
+    .title :global(.word) { touch-action: pan-y; } /* 手指从字上往下划，页面照样能滚 */
   }
 </style>

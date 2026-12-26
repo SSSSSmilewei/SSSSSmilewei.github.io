@@ -36,11 +36,11 @@ const { slug } = Astro.props;
   .talk-card .bar a { color: inherit; }
   .talk-card .bar .acts { display: flex; gap: 12px; }
   .talk-card.on { outline: 3px dashed var(--pink); outline-offset: 9px; }
-  /* 划线：自己的是荧光笔，别人的是虚线，有评论的是粉线 */
-  .line { background: none; color: inherit; cursor: pointer; border-bottom: 2px dashed var(--shadow); }
-  .line.mine { background: var(--hl); border-bottom: 2px solid var(--line); }
-  .line.said { border-bottom: 2px solid var(--pink); }
-  .line.on { background: var(--pink-bg); }
+  /* 划线：自己的是荧光笔，别人的是虚线，有评论的是粉线。只认 mark，代码高亮的每一行也叫 .line */
+  mark.line { background: none; color: inherit; cursor: pointer; border-bottom: 2px dashed var(--shadow); }
+  mark.line.mine { background: var(--hl); border-bottom: 2px solid var(--line); }
+  mark.line.said { border-bottom: 2px solid var(--pink); }
+  mark.line.on { background: var(--pink-bg); }
   .pen { position: absolute; z-index: 30; display: flex; flex-wrap: wrap; align-items: center; gap: 0 3px; max-width: calc(100vw - 24px); padding: 3px; box-shadow: 3px 3px 0 var(--hard); }
   .pen > * { padding: 6px 12px; border: 0; background: none; color: var(--ink); font: var(--f-m) / 1.3 var(--pixel); text-decoration: none; }
   .pen > :is(button, a):hover { background: var(--pink-bg); }
