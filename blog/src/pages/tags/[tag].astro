@@ -1,13 +1,16 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PostCard from '../../components/PostCard.astro';
-import { getPosts, getTags, tagSlug } from '../../lib';
+import { getNotes, getPosts, getTags, tagSlug } from '../../lib';
 export async function getStaticPaths() {
   const posts = await getPosts();
   return (await getTags()).map(([tag]) => ({ params: { tag: tagSlug(tag) }, props: { tag, posts: posts.filter((p) => p.data.tags.includes(tag)) } }));
 }
 const { tag, posts } = Astro.props;
+const notes = (await getNotes()).filter((n) => n.data.tags.includes(tag)).length;
 ---
 <Base title={`#${tag}`} description={`标签「${tag}」下的 ${posts.length} 篇文章`}><div class="wrap">
   <div class="section-head"><h1>#{tag}</h1><a class="px" href="/tags/">全部标签</a></div>
-  <div class="cards">{posts.map((post) => <PostCard post={post} />)}</div></div></Base>
+  <div class="cards">{posts.map((post) => <PostCard post={post} />)}</div>
+  {notes > 0 && <p class="more"><a class="btn box" href="/notes/">碎碎念里还有 {notes} 条</a></p>}</div></Base>
+<style>.more { margin: 36px 0 0; }</style>

@@ -45,6 +45,8 @@ collections:
     summary: '{{date}}'
     fields:
       - { name: date, label: 时间, widget: datetime, input_timezone: Asia/Shanghai, default: '{{now}}' }
+      - { name: tags, label: 标签, widget: list, required: false }
+      - { name: source, label: 原文地址, widget: string, required: false, hint: 从别处搬来的才填 }
       - { name: body, label: 内容, widget: markdown }
 
   - name: pages

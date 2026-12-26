@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import PostCard from '../components/PostCard.astro';
-import { formatDate, getNotes, getPosts, getTags, tagUrl } from '../lib';
+import { formatDate, getNotes, getPosts, getTags, plain, tagUrl } from '../lib';
 const posts = await getPosts();
 const tags = await getTags();
 const note = (await getNotes())[0];
@@ -19,7 +19,7 @@ const note = (await getNotes())[0];
       <ul class="tags">{tags.map(([t, n]) => <li><a class="btn box" href={tagUrl(t)}><span>{t}</span><span class="sub">{n}</span></a></li>)}</ul>
       {note && <>
         <div class="section-head"><h2>碎碎念</h2><a class="px" href="/notes/">更多</a></div>
-        <div class="box note"><p>{note.body?.trim().slice(0, 120)}</p><time class="px sub">{formatDate(note.data.date)}</time></div>
+        <div class="box note"><p>{plain(note.body).slice(0, 120)}</p><time class="px sub">{formatDate(note.data.date)}</time></div>
       </>}
     </aside>
   </div>

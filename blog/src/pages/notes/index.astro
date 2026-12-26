@@ -1,11 +1,13 @@
 ---
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import { formatDate, getNotes } from '../../lib';
-const notes = await Promise.all((await getNotes()).map(async (n) => ({ id: n.id, date: n.data.date, Content: (await render(n)).Content })));
+import { formatDate, getNotes, getTags, tagUrl } from '../../lib';
+const notes = await Promise.all((await getNotes()).map(async (n) => ({ id: n.id, ...n.data, Content: (await render(n)).Content })));
+// 只有文章用过的标签才有标签页，没有的就不做成链接
+const linked = new Set((await getTags()).map(([t]) => t));
 ---
 <Base title="碎碎念" description="没那么长的话" noindex={!notes.length}><div class="wrap narrow">
   <div class="section-head"><h1>碎碎念</h1></div>
   {!notes.length && <p>还没有写过，等第一条。</p>}
-  <div class="cards">{notes.map(({ id, date, Content }) => <article class="card box" id={id}><div class="bar"><b><time datetime={date.toISOString()}>{formatDate(date)}</time></b></div><div class="prose"><Content /></div></article>)}</div></div></Base>
-<style>.narrow { max-width: 720px; }</style>
+  <div class="cards">{notes.map(({ id, date, tags, source, Content }) => <article class="card box" id={id}><div class="bar"><b><time datetime={date.toISOString()}>{formatDate(date)}</time></b>{source && <a href={source} rel="noopener">原推</a>}</div><div class="prose"><Content /></div>{tags.length > 0 && <div class="chips">{tags.map((t) => linked.has(t) ? <a class="chip" href={tagUrl(t)}>#{t}</a> : <span class="chip">#{t}</span>)}</div>}</article>)}</div></div></Base>
+<style>.narrow { max-width: 720px; } .prose > :global(:last-child) { margin-bottom: 0; }</style>

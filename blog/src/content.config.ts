@@ -6,6 +6,8 @@ const md = (dir: string) => glob({ pattern: '**/*.md', base: `./src/content/${di
 // 后台留空的字段会存成空字符串或 null，这里一律当作没填
 const optional = z.string().nullish().transform((v) => v || undefined);
 
+const tags = z.array(z.string().nullable()).nullish().transform((v) => (v ?? []).flatMap((t) => t?.trim() || []));
+
 const posts = defineCollection({
   loader: md('posts'),
   schema: z.object({
@@ -13,7 +15,7 @@ const posts = defineCollection({
     date: z.coerce.date(),
     author: optional,
     summary: optional,
-    tags: z.array(z.string().nullable()).nullish().transform((v) => (v ?? []).flatMap((t) => t?.trim() || [])),
+    tags,
     cover: optional,
     draft: z.boolean().default(false),
   }),
@@ -26,7 +28,8 @@ const pages = defineCollection({
 
 const notes = defineCollection({
   loader: md('notes'),
-  schema: z.object({ date: z.coerce.date() }),
+  // source：从别处搬来的，写原文地址
+  schema: z.object({ date: z.coerce.date(), tags, source: optional }),
 });
 
 export const collections = { posts, pages, notes };
