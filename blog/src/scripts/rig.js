@@ -64,14 +64,17 @@ const UPPER = {
 const ARM = {
   rest: ['...l', '..ll', '..lm', '..am', '..um', '..sm'],
   clasp: ['...l..', '..ll..', '..ll..', '..aaa.', '...uss'],
+  behind: ['...l', '..ll', '..lm', '...m'], // 手背在身后，只看得见袖子
 };
 /**
  * 姿势：k 是 0–1 的进度，原点在脚底。feet 先近后远（正面是先左后右）；reach 是侧面时手在身前多远；
+ * open 是站松一点，腿从胯往外撇到脚的位置；tilt 歪头，头往旁边挪几格；
  * down 整个人放低，breath 只有上半身起伏，lean 上身前倾，up 是举起来的手（相对胸口）
  */
 const calm = (k) => (k > 0.5 ? 1 : 0), flat = [[-2, 0], [2, 0]], side = [[-1, 0, 0], [2, 0, 0]];
 const POSE = {
-  stand: (k) => ({ view: 'F', feet: flat, arm: 'rest', breath: calm(k), hair: wave(k) * 0.4 }),
+  // 平时站着：重心放在一条腿上，另一只脚往外撇，头歪一点。婭婭背着手，圍笑两手在身前握着，左右不对称才不像立正
+  stand: (k, who) => ({ view: 'F', open: true, ...(who === 'yaya' ? { feet: [[-3, 0], [1, 0]], arm: 'behind', tilt: 1 } : { feet: [[-1, 0], [3, 0]], arm: 'clasp', tilt: -1 }), breath: calm(k), hair: wave(k) * 0.4 }),
   walk: (k) => { const c = Math.cos(k * Math.PI * 2); return { view: 'S', feet: [gait(k, 3, 2), gait(k + 0.5, 3, 2)], reach: [c * 2.2, -c * 2.2], breath: Math.abs(c) > 0.7 ? 1 : 0, hair: 0.8 + Math.abs(c) * 0.6 }; },
   run: (k) => { const c = Math.cos(k * Math.PI * 2); return { view: 'S', feet: [gait(k, 5, 3, 0.4), gait(k + 0.5, 5, 3, 0.4)], reach: [c * 3, -c * 3], down: Math.abs(c) > 0.7 ? 0 : -1, lean: -1, hair: 2.4 + c * 0.5 }; },
   wave: (k) => ({ view: 'F', feet: flat, arm: 'rest', up: [[-10 + Math.round(wave(k, 2)), -3], null], breath: calm(k), hair: wave(k) * 0.5 }),
@@ -93,16 +96,16 @@ const POSE = {
 const FRAMES = { stand: 6, walk: 12, run: 8, wave: 8, cheer: 8, jump: 1, leap: 1, crouch: 1, held: 8, edge: 10, floor: 6, nap: 4, give: 4, hold: 4, hips: 4, look: 6, dance: 8 };
 
 function person(who, pose, k, face, wear) {
-  const d = new Doll(), p = POSE[pose](k), c = { ...CLOTHES[who], ...CLOTHES[wear] }, S = p.view === 'S', B = p.view === 'B', look = face || p.face || '';
+  const d = new Doll(), p = POSE[pose](k, who), c = { ...CLOTHES[who], ...CLOTHES[wear] }, S = p.view === 'S', B = p.view === 'B', look = face || p.face || '';
   const base = p.sit ? -7 : -LEG, up = (p.down ?? 0) + (p.breath ?? 0), chest = base + up, bx = p.lean ?? 0;
-  const dim = (v, far) => (far ? mix(hex(v), '#6a5070', 0.18) : hex(v)), head = (layer) => drawHead(d, who, p.view, bx, chest - 12 + (p.nod ?? 0), look, p.hair ?? 0, layer);
+  const dim = (v, far) => (far ? mix(hex(v), '#6a5070', 0.18) : hex(v)), head = (layer) => drawHead(d, who, p.view, bx + (p.tilt ?? 0), chest - 12 + (p.nod ?? 0), look, p.hair ?? 0, layer);
   const pal = { c: c.collar, t: c.trim, r: c.scarf, R: c.scarf2, h: c.shirt, H: c.shirt2, l: c.sleeve, a: c.short ? SKIN : c.sleeve, u: c.short ? SKIN : c.cuff, s: SKIN, m: mix(hex(c.skirt2), '#8a6a78', 0.55), k: c.skirt, K: c.skirt2 };
   d.rim = (v) => mix(v, '#4a2c3c', 0.62); // 线条软一点，不用黑边
   const cells = (rows, x, y, flip) => rows.flatMap((r, j) => [...r].flatMap((q, i) => (q === '.' ? [] : [[flip ? -x - i : x + i, y + j, pal[q]]])));
 
   // 腿短短的，两只脚并着
   const leg = (i, far) => {
-    const [fx, fy, tilt] = p.feet[i], x0 = S ? (i ? 1 : -1) : fx, y0 = 9 - LEG + Math.min(0, p.down ?? 0), out = [], n = Math.max(1, fy - 1 - y0);
+    const [fx, fy, tilt] = p.feet[i], x0 = S ? (i ? 1 : -1) : p.open ? (i ? 2 : -2) : fx, y0 = 9 - LEG + Math.min(0, p.down ?? 0), out = [], n = Math.max(1, fy - 1 - y0);
     for (let j = 0; j <= n; j++) for (const w of [-0.5, 0.5]) out.push([x0 + (fx - x0) * (j / n) + w + (S ? 0 : i ? -0.5 : 0.5), y0 + j, dim(j < 4 ? SKIN : c.sock, far)]);
     const at = S ? fx : fx + (i ? -0.5 : 0.5), shoe = tilt ? [[-0.5, 0], [-0.5, -1], [0.5, -1], [1.5, -1], [1.5, -2]] : S ? [[-1.5, 0], [-0.5, 0], [0.5, 0], [-0.5, -1], [0.5, -1]] : [[-0.5, 0], [0.5, 0], [i ? 1.5 : -1.5, 0], [-0.5, -1], [0.5, -1]];
     return [...out, ...shoe.map(([x, y]) => [at + x, fy + y, dim(c.shoe, far)])];

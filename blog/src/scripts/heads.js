@@ -7,7 +7,7 @@ const TONE = {
   yaya: { h: '#fbbcc3', d: '#e08c9c', l: '#ffe2e0', b: '#e999a8', p: '#fff0ee', rim: '#93506a' },
 };
 const SKIN = '#fff1e4', EDGE = '#94646c';
-const EYE = { girl: { k: '#3f2c33', g: '#7d5a5c', a: '#d9932f', w: '#fffaf0' }, yaya: { k: '#6d2f45', a: '#d8485f', w: '#ffffff' } };
+const EYE = { girl: { k: '#3f2c33', g: '#7d5a5c', a: '#d9932f', w: '#fffaf0' }, yaya: { k: '#6d2f45', a: '#b93a58', p: '#f0869a', w: '#ffffff' } };
 const LIP = '#b4636a', SMILE = '#e2a196', BLUSH = '#ffc3b4', BAND = '#4a3f66';
 
 const HEAD = {
@@ -143,9 +143,10 @@ export function drawHead(d, who, view, hx, hy, look, sway, layer) {
     stamp(['.gg.', 'g..g', 'g..g', '.gg.'], near - 1, y - 1, c); stamp(['g'], S ? -3 : 0, y, c);
     stamp(S ? lens.map((r) => r[1]) : lens, far, y, c); stamp(lens, near, y, c);
   } else {
-    const one = shut ? ['..', '..', 'kk'] : ['kk', 'aa', 'aa'], arc = ['.k.', 'k.k'];
+    // 上面一道弯的睫毛，外眼角往下垂（画平了会显得凶），眼珠上深下浅，左上角一点高光；没有高光会显得在发愣
+    const left = shut ? ['...', 'k..', '.kk'] : ['.kk', 'kwa', '.ap'], right = shut ? ['...', '..k', 'kk.'] : ['kk.', 'wak', 'ap.'], arc = ['.k.', 'k.k'];
     if (happy) { stamp(S ? ['k.', '.k'] : arc, S ? -5 : -4, y + 1, e); stamp(arc, S ? -1 : 2, y + 1, e); }
-    else { stamp(S ? one.map((r) => r[0]) : one, S ? -5 : -3, y, e); stamp(one, S ? -1 : 2, y, e); }
+    else { stamp(S ? left.map((r) => r[2]) : left, S ? -5 : -4, y, e); stamp(right, S ? -1 : 2, y, e); }
     for (const x of S ? [2] : [-4, 4]) stamp(['c'], x, 10, { c: BLUSH });
   }
   if (look === 'oh') stamp(['m', 'm'], S ? -3 : 0, girl ? 11 : 10, { m: LIP }); else stamp(['mm'], S ? -4 : 0, 11, { m: happy ? LIP : SMILE });

@@ -180,8 +180,12 @@ html.away .top { padding-bottom: 84px; }
   .top { transition: translate .25s steps(6), width var(--slide); }
   html.down .top { translate: 0 -100px; visibility: hidden; transition: translate .25s steps(6), visibility 0s .25s; }
 }
+@media (max-width: 296px) { .tools > a { display: none; } }
 @media (max-width: 356px) {
-  .sitename { padding-inline: 3px; } html:not(.away) .sitename { min-width: 96px; }
+  /* 很窄的手机（或把显示调大了）：站名收到四个字宽，间距收紧，右边三个按钮才不会掉到第二行盖住横幅 */
+  .top, .brand, .tools { column-gap: 3px; }
+  .sitename { padding-inline: 3px; } html:not(.away) .sitename { min-width: 0; width: calc(4 * var(--f-m) + 12px); }
+  html[lang='en']:not(.away) .sitename { font-size: 12px; line-height: 16px; }
   html.away .top, html.away .top nav, html.away .tools { gap: 3px; }
   html[lang='en'].away .top nav, html[lang='eo'].away .top nav { grid-template-columns: auto auto auto; }
 }
