@@ -55,15 +55,15 @@ export const STRIDE = { walk: { human: 2.8, xian: 3.5, wang: 2.5 }, run: { human
  * c 领子 t 领子上的线 r R 领巾 h H 上衣 l 袖子 a 小臂 u 袖口 s 皮肤 m 分界线 k K 裙子
  */
 const UPPER = {
-  F: ['...cccsccc...', '...cccsccc...', '...ccrrrcc...', '...hhrrrhh...', '...hhhrhhh...', '...kkkkkkk...', '..kkKkkkKkk..', '..kkKkkkKkk..', '..kkKkkkKkk..', '.kkkKkkkKkkk.'],
-  B: ['...ccccccc...', '...ccccccc...', '...ccccccc...', '...ttttttt...', '...hhhhhhh...', '...kkkkkkk...', '..kkKkkkKkk..', '..kkKkkkKkk..', '..kkKkkkKkk..', '.kkkKkkkKkkk.'],
+  F: ['....ccscc....', '....ccscc....', '...ccrrrcc...', '...hhrrrhh...', '...hhhrhhh...', '...kkkkkkk...', '..kkKkkkKkk..', '..kkKkkkKkk..', '..kkKkkkKkk..', '.kkkKkkkKkkk.'],
+  B: ['....ccccc....', '....ccccc....', '...ccccccc...', '...ttttttt...', '...hhhhhhh...', '...kkkkkkk...', '..kkKkkkKkk..', '..kkKkkkKkk..', '..kkKkkkKkk..', '.kkkKkkkKkkk.'],
   S: ['....csccc....', '....ccccc....', '....rrccc....', '...rrrhcc....', '....hhhhh....', '....kkkkk....', '...kkKkkKk...', '...kkKkkKk...', '...kkKkkKk...', '..kkkKkkKkk..'],
   sit: ['....csccc....', '....ccccc....', '....rrccc....', '...rrrhcc....', '....hhhhh....', '...kkkkkk....', '..kkKkkKkk...', '..kkKkkKkkk..'],
 };
-// 左边的胳膊，从胸口第二行画起，右边照镜子；第一格在 x = -6
+// 左边的胳膊，从胸口第二行画起，右边照镜子；第一格在 x = -6。肩膀要比头窄两格、往下斜，胳膊贴着身子，不然显得端着
 const ARM = {
-  rest: ['..l.', '.ll.', '.ll.', '.aam', '.uum', '.ssm'],
-  clasp: ['..l...', '.ll...', '.ll...', '.aaa..', '..uuss'],
+  rest: ['...l', '..ll', '..lm', '..am', '..um', '..sm'],
+  clasp: ['...l..', '..ll..', '..ll..', '..aaa.', '...uss'],
 };
 /**
  * 姿势：k 是 0–1 的进度，原点在脚底。feet 先近后远（正面是先左后右）；reach 是侧面时手在身前多远；
@@ -72,8 +72,8 @@ const ARM = {
 const calm = (k) => (k > 0.5 ? 1 : 0), flat = [[-2, 0], [2, 0]], side = [[-1, 0, 0], [2, 0, 0]];
 const POSE = {
   stand: (k) => ({ view: 'F', feet: flat, arm: 'rest', breath: calm(k), hair: wave(k) * 0.4 }),
-  walk: (k) => { const c = Math.cos(k * Math.PI * 2); return { view: 'S', feet: [gait(k, 3, 2), gait(k + 0.5, 3, 2)], reach: [c * 3.4, -c * 3.4], breath: Math.abs(c) > 0.7 ? 1 : 0, hair: 0.8 + Math.abs(c) * 0.6 }; },
-  run: (k) => { const c = Math.cos(k * Math.PI * 2); return { view: 'S', feet: [gait(k, 5, 3, 0.4), gait(k + 0.5, 5, 3, 0.4)], reach: [c * 3.6, -c * 3.6], down: Math.abs(c) > 0.7 ? 0 : -1, lean: -1, hair: 2.4 + c * 0.5 }; },
+  walk: (k) => { const c = Math.cos(k * Math.PI * 2); return { view: 'S', feet: [gait(k, 3, 2), gait(k + 0.5, 3, 2)], reach: [c * 2.2, -c * 2.2], breath: Math.abs(c) > 0.7 ? 1 : 0, hair: 0.8 + Math.abs(c) * 0.6 }; },
+  run: (k) => { const c = Math.cos(k * Math.PI * 2); return { view: 'S', feet: [gait(k, 5, 3, 0.4), gait(k + 0.5, 5, 3, 0.4)], reach: [c * 3, -c * 3], down: Math.abs(c) > 0.7 ? 0 : -1, lean: -1, hair: 2.4 + c * 0.5 }; },
   wave: (k) => ({ view: 'F', feet: flat, arm: 'rest', up: [[-10 + Math.round(wave(k, 2)), -3], null], breath: calm(k), hair: wave(k) * 0.5 }),
   cheer: (k) => { const h = Math.round(Math.max(0, wave(k)) * 3); return { view: 'F', feet: h ? [[-2, -h], [2, -h + 1]] : flat, up: [[-10, -4], [10, -4]], down: k > 0.5 ? 1 : -h, face: 'happy', hair: h * 0.4 }; },
   jump: () => ({ view: 'F', feet: [[-2, -3], [2, -2]], up: [[-10, -4], [10, -4]], down: -3, face: 'happy', hair: 1.2 }),
@@ -108,8 +108,8 @@ function person(who, pose, k, face, wear) {
     return [...out, ...shoe.map(([x, y]) => [at + x, fy + y, dim(c.shoe, far)])];
   };
   // 侧面的胳膊：短短一截，手刚好到裙边
-  const sleeve = (i) => { if (p.reach?.[i] == null) return; const r = p.reach[i], y = chest + 2, end = [bx + 0.5 + r, chest + 6 - Math.abs(r) * 0.35], tone = c.short ? [[0.4, c.sleeve], [1, SKIN]] : [[0.55, c.sleeve], [0.72, c.cuff], [1, SKIN]]; d.limb([[bx + 0.5, y], end], tone.map(([f, v]) => [f, dim(v, i)]), 2.5); };
-  const raise = () => p.up?.forEach((h, i) => { if (h) d.limb([[bx + (i ? 4 : -4), chest + 3], [bx + (i ? 7.5 : -7.5), chest + 1.5], [bx + h[0], chest + h[1]]], c.short ? [[0.4, c.sleeve], [1, SKIN]] : [[0.6, c.sleeve], [0.74, c.cuff], [1, SKIN]], 2); });
+  const sleeve = (i) => { if (p.reach?.[i] == null) return; const r = p.reach[i], y = chest + 2, end = [bx + 0.5 + r, chest + 6.5 - Math.abs(r) * 0.4], tone = c.short ? [[0.4, c.sleeve], [1, SKIN]] : [[0.55, c.sleeve], [0.72, c.cuff], [1, SKIN]]; d.limb([[bx + 0.5, y], end], tone.map(([f, v]) => [f, dim(v, i)]), 2); };
+  const raise = () => p.up?.forEach((h, i) => { if (h) d.limb([[bx + (i ? 3 : -3), chest + 2.5], [bx + (i ? 6.5 : -6.5), chest + 1.5], [bx + h[0], chest + h[1]]], c.short ? [[0.4, c.sleeve], [1, SKIN]] : [[0.6, c.sleeve], [0.74, c.cuff], [1, SKIN]], 2); });
   const upper = () => {
     let rows = UPPER[p.sit ? 'sit' : p.view]; if (c.long) rows = [...rows.slice(0, 5), '...KKKKKKK...', '...kkkkKkk...', '..kkkkKkkkk..', '..kkKkkkkKk..', '.kkkkkKkkkkk.', '.kkKkkkkkKkk.', '.kkkkkKkkkkk.', '.kkKkkkkkKkk.', 'kkkkkkKkkkkkk', 'kkKkkkkkkKkkk', 'kkkkkkKkkkkkk', 'kkkkkkKkkkkkk'];
     const list = cells(rows, -6, chest).map(([x, y, v]) => [x + (y < chest + 5 ? bx : 0), y, v]);
