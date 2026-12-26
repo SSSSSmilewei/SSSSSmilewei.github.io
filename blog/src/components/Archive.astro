@@ -1,27 +1,27 @@
 ---
 import Base from '../layouts/Base.astro';
-import { NOTES, countWords, formatDate, getArticles, getNotes, getTags, tagUrl } from '../lib';
-// 归档的两类共用：/posts/ 是文章，/notes/ 是猫爪印
+import { KINDS, byKind, countWords, formatDate, getTags, tagUrl } from '../lib';
+// 归档的三类共用这一页，都按年份分好；安利墙用封面，另外两类用列表
 const { kind } = Astro.props;
-const articles = await getArticles(), notes = await getNotes(), isNote = kind === 'note', posts = isNote ? notes : articles;
+const tabs = await Promise.all(KINDS.map(async (k) => ({ ...k, posts: await byKind(k.kind) })));
+const { name, about, posts } = tabs.find((t) => t.kind === kind)!;
 const tags = await getTags();
 const words = posts.reduce((a, p) => a + countWords(p.body), 0);
 const year = (d: Date) => formatDate(d).slice(0, 4);
 const years = [...new Set(posts.map((p) => year(p.data.date)))];
 ---
-<Base title={isNote ? `归档：${NOTES}` : '归档'} description={isNote ? '从推文、聊天记录、空间说说里整理出来的' : `全部 ${posts.length} 篇文章`} noindex={!posts.length}>
+<Base title={kind === 'post' ? '归档' : name} description={about || `全部 ${posts.length} 篇文章`} noindex={!posts.length}>
   <div class="wrap">
-    <div class="section-head"><h1>归档</h1><span class="px sub">{posts.length} 篇，共 {words.toLocaleString('zh-CN')} 字</span></div>
-    <nav class="kinds" aria-label="归档分类">
-      <a class="btn box" href="/posts/" aria-current={isNote ? undefined : 'page'}>文章 {articles.length}</a>
-      <a class="btn box" href="/notes/" aria-current={isNote ? 'page' : undefined}>{NOTES} {notes.length}</a>
-    </nav>
-    {isNote && <p class="about">{posts.length ? '从推文、聊天记录、空间说说里整理出来的，篇末有原文链接。' : '还没有写过，等第一篇。'}</p>}
-    {!isNote && <ul class="chips">{tags.map(([t, n]) => <li><a class="chip" href={tagUrl(t)}>#{t} {n}</a></li>)}</ul>}
-    {years.map((y) => <section>
+    <div class="section-head"><h1>归档</h1><span class="px sub">{kind === 'pick' ? `${posts.length} 个` : `${posts.length} 篇，共 ${words.toLocaleString('zh-CN')} 字`}</span></div>
+    <nav class="kinds" aria-label="归档分类">{tabs.map((t) => <a class="btn box" href={t.url} aria-current={t.kind === kind ? 'page' : undefined}>{t.name} {t.posts.length}</a>)}</nav>
+    {about && <p class="about">{posts.length ? about : '还没有写过，等第一篇。'}</p>}
+    {kind === 'post' && <ul class="chips">{tags.map(([t, n]) => <li><a class="chip" href={tagUrl(t)}>#{t} {n}</a></li>)}</ul>}
+    {years.map((y) => { const list = posts.filter((p) => year(p.data.date) === y); return <section>
       <h2>{y}</h2>
-      <ol class="box">{posts.filter((p) => year(p.data.date) === y).map((p) => <li><time class="px sub" datetime={p.data.date.toISOString()}>{formatDate(p.data.date).slice(5)}</time><a href={`/posts/${p.id}/`}>{p.data.title}</a>{isNote && p.data.summary && <span class="sum">{p.data.summary}</span>}</li>)}</ol>
-    </section>)}
+      {kind === 'pick'
+        ? <ul class="wall">{list.map((p) => <li><a class="box" href={`/posts/${p.id}/`}>{p.data.cover ? <img src={p.data.cover} alt="" loading="lazy" width="600" height="600" /> : <span class="blank" aria-hidden="true">♪</span>}<b>{p.data.title}</b></a></li>)}</ul>
+        : <ol class="box">{list.map((p) => <li><time class="px sub" datetime={p.data.date.toISOString()}>{formatDate(p.data.date).slice(5)}</time><a href={`/posts/${p.id}/`}>{p.data.title}</a>{kind === 'note' && p.data.summary && <span class="sum">{p.data.summary}</span>}</li>)}</ol>}
+    </section>; })}
   </div>
 </Base>
 <style>
@@ -34,4 +34,11 @@ const years = [...new Set(posts.map((p) => year(p.data.date)))];
   .sum { grid-column: 2; margin-top: -6px; font: 15px/1.7 var(--serif); color: var(--sub); }
   ol a { color: var(--ink); text-decoration: none; }
   ol a:hover { color: var(--pink); }
+  .wall { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 42%), 1fr)); gap: 24px; }
+  .wall a { display: flex; flex-direction: column; height: 100%; color: var(--ink); text-decoration: none; }
+  .wall a:hover { color: var(--pink); }
+  .wall img, .blank { width: 100%; aspect-ratio: 1; object-fit: cover; border-bottom: 3px solid var(--line); }
+  .blank { display: grid; place-items: center; font-size: 72px; background: var(--well); }
+  .wall b { padding: 12px 15px 15px; font-weight: 400; line-height: 1.6; overflow-wrap: anywhere; }
+  @media (max-width: 640px) { .wall { gap: 18px; } .wall b { padding: 9px 12px 12px; font-size: 14px; } }
 </style>

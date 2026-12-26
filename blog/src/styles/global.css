@@ -283,6 +283,11 @@ html.away .top { padding-bottom: 84px; }
 .prose .verse p { margin: 0; padding-left: 2em; text-indent: -2em; } /* 一行太长折下来时往里缩，看得出还是同一句 */
 .prose .verse .stanza { margin-top: 1.4em; }
 .prose img { display: block; margin: 30px auto; cursor: zoom-in; }
+.prose p > img:only-child { max-height: 640px; }
+/* 连着放的几张图排成格子 */
+.prose p:has(> img + img) { display: grid; grid-template-columns: repeat(auto-fit, minmax(30%, 1fr)); gap: 9px; margin: 30px 0; }
+.prose p:has(> img + img) br { display: none; }
+.prose p:has(> img + img) img { width: 100%; height: 100%; margin: 0; aspect-ratio: 1; object-fit: cover; }
 .prose :not(pre) > code { padding: 2px 6px; background: var(--well); font: .86em var(--mono); }
 .prose table { display: block; font-size: 16px; line-height: 1.7; overflow-x: auto; border-collapse: collapse; margin: 24px 0; }
 .prose th, .prose td { min-width: 5.5em; padding: 6px 12px; border: 2px solid var(--shadow); text-align: left; }

@@ -59,7 +59,7 @@ const nav = [['/posts/', t.posts], [`${PREFIX[lang]}/posts/friends/`, t.friends]
     <header class="wrap top">
       <div class="brand"><Avatar href={`${PREFIX[lang]}/`} label={siteName} /><a class="btn box main sitename" href={`${PREFIX[lang]}/`}>{siteName}</a></div>
       <nav aria-label={t.nav}>
-        {nav.map(([href, label]) => <a class="btn box" href={href} aria-current={path === href || (href === '/posts/' && path === '/notes/') ? 'page' : undefined}>{label}</a>)}
+        {nav.map(([href, label]) => <a class="btn box" href={href} aria-current={path === href || (href === '/posts/' && ['/notes/', '/picks/'].includes(path)) ? 'page' : undefined}>{label}</a>)}
       </nav>
       <div class="tools">
         <button class="btn box" type="button" id="theme" aria-label={t.theme} title={t.themeTip}><span class="when-day"><Icon name="sun" /></span><span class="when-night"><Icon name="moon" /></span></button>

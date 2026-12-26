@@ -19,6 +19,12 @@ draft: false
 
 我喜欢计算机世界的一切，我感受到幸福。。
 
+![活动室里正在玩音游的同学（脸已遮住）](/images/posts/cs-club-1.webp)
+![大屏幕上的老电脑开机画面](/images/posts/cs-club-2.webp)
+![红白机、超级任天堂和说明书](/images/posts/cs-club-3.webp)
+![桌上的笔记本电脑和开发板](/images/posts/cs-club-4.webp)
+![夜路上几个人的影子](/images/posts/cs-club-5.webp)
+
 虽然我还有那么那么多不会的东西，我还有那么那么多需要去学的知识。
 
 但就像是Ame老师说的，我们每个人，都在用自己的方式，证明自己的强大。

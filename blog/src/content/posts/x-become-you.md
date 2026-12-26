@@ -37,6 +37,8 @@ draft: false
 
 「成为酷儿为了爱所有人。」
 
+![写着“成为酷儿为了爱所有人”的飘带](/images/posts/become-you-ribbon.webp)
+
 请你先认识我，再认识「我」的标签。
 
 ***

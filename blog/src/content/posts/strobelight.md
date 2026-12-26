@@ -1,31 +1,32 @@
 ---
 title: 'ストロボライト (Strobe Light) / d0tc0mmie 重音テト'
 date: 2026-03-26T09:13:54+08:00
-summary: '我是在 I cant wait 这首歌火之前就已经听过d0写的歌了，不得不感慨这首歌的大火真的是让d0拥有了本应属于他的热度。'
+summary: '我是在 I can''t wait 这首歌火之前就已经听过 d0 写的歌了，不得不感慨这首歌的大火真的是让 d0 拥有了本应属于他的热度。'
 tags: ['音乐分享']
 cover: '/images/posts/strobelight.webp'
+kind: pick
 draft: false
 ---
 
 ## 音乐链接
 
-[Youtube](https://www.youtube.com/watch?v=lBIPEEaSovg)  [哔哩哔哩](https://www.bilibili.com/video/BV16GeQexEkY/)
+[YouTube](https://www.youtube.com/watch?v=lBIPEEaSovg)  [哔哩哔哩](https://www.bilibili.com/video/BV16GeQexEkY/)
 
 ## 音乐信息
 
-Artist: d0tc0mmie
+Artist：d0tc0mmie
 
 Original music：椎名もた（ぽわぽわP）
 
-Vocal：重音テト (Synthesizer V )
+Vocal：重音テト （Synthesizer V）
 
 现在 d0tc0mmie 真的好火好火，但我认为这是他应得的，他的作品真的很好听。
 
-这首歌的Teto真的调的超级超级棒，尤其是第一次副歌段曲绘闪出时，超级感动。
+这首歌的 Teto 真的调得超级超级棒，尤其是第一次副歌段曲绘闪出时，超级感动。
 
 ~~（天呐我真的该学学乐理了不然我甚至都不知道该怎么夸喜欢的音乐xx）~~
 
-说来惭愧，我之前没听过 椎名もた ，也是借这首歌认识了一位优秀的创作者，或许这就是 remix曲 的意义吧。
+说来惭愧，我之前没听过椎名もた，也是借这首歌认识了一位优秀的创作者，或许这就是 remix 曲的意义吧。
 
 ## 日本語の歌詞
 
@@ -47,17 +48,13 @@ Vocal：重音テト (Synthesizer V )
 
 リズミカルに音が跳ねるんだ。
 
-
-
 誰かが生きてる一秒ずつ
 
-葉にできたならば
+言葉にできたならば
 
 僕らは生きてく気がするのさ
 
 言葉をばらまくように
-
-
 
 誰かが生きてる一秒ずつ
 
@@ -68,8 +65,6 @@ Vocal：重音テト (Synthesizer V )
 言葉をばらまくように
 
 ほら。
-
-
 
 「今　君が見てたのは
 
@@ -85,8 +80,6 @@ Vocal：重音テト (Synthesizer V )
 
 …生まれたから僕は歩くんだ。
 
-
-
 誰かが生きてる一秒ずつ
 
 言葉にできたならば
@@ -94,8 +87,6 @@ Vocal：重音テト (Synthesizer V )
 僕らは生きてく気がするのさ
 
 言葉をばらまくように
-
-
 
 誰かが生きてる一秒ずつ
 
@@ -107,8 +98,6 @@ Vocal：重音テト (Synthesizer V )
 
 ほら。
 
-
-
 僕が生きてきた一秒ずつ
 
 言葉にできるのなら
@@ -116,8 +105,6 @@ Vocal：重音テト (Synthesizer V )
 僕はまた歩き出せるはずだ。
 
 …いつかの君のように。
-
-
 
 ## 中文歌词
 
@@ -129,7 +116,7 @@ Vocal：重音テト (Synthesizer V )
 
 是啊
 
-我是是知道的啊
+我是知道的啊
 
 我要不然就试着这样
 
@@ -139,7 +126,7 @@ Vocal：重音テト (Synthesizer V )
 
 我寻找着活着的意义
 
-音符有节奏的跳跃着
+音符有节奏地跳跃着
 
 若是能将谁活着的每一分每一秒
 

@@ -1,18 +1,18 @@
 ---
 title: '我的 Obsidian 周记模板'
 date: 2026-04-01T15:00:04+08:00
-summary: '事实上我并不是一位Obsidian 发烧友，但是 Obsidian 确实是我最喜欢的笔记软件，我一直是在使用一些基本功能，或许未来会学着深度使用（？）'
+summary: '事实上我并不是一位 Obsidian 发烧友，但是 Obsidian 确实是我最喜欢的笔记软件，我一直是在使用一些基本功能，或许未来会学着深度使用（？）'
 tags: ['important']
 draft: false
 ---
 
-[**点击这里**](https://raw.githubusercontent.com/SSSSSmilewei/Weekly-Report-Template/main/week_Index.md) 下载该模版哦~
+[**点击这里**](https://raw.githubusercontent.com/SSSSSmilewei/Weekly-Report-Template/main/week_Index.md) 下载该模板哦~
 
-我本身是有写日记的习惯的（~~正经人谁他喵写日记啊~~）,这个习惯事实上起源于高中没办法带电子设备但又想按时发 QQ空间 和 Twitter。进入数字化时代后，说真的没有什么心气去写日记了，但又不想让自己的所有记忆简简单单的溜走，于是就有了这套模板。
+我本身是有写日记的习惯的（~~正经人谁他喵写日记啊~~），这个习惯事实上起源于高中没办法带电子设备但又想按时发 QQ 空间和 Twitter。进入数字化时代后，说真的没有什么心气去写日记了，但又不想让自己的所有记忆简简单单地溜走，于是就有了这套模板。
 
 你问我写了多少？那我其实也没有写很多东西（。
 
-但是嘛，零零散散写一些，又保持一种意识感，其实也挺好的ww
+但是嘛，零零散散写一些，又保持一种仪式感，其实也挺好的ww
 
 ***
 

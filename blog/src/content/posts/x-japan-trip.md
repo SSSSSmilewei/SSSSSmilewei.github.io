@@ -15,6 +15,8 @@ draft: false
 
 于是两个人拿着100kg的行李离开了东京
 
+![东京车站站台上的一堆行李箱](/images/posts/japan-luggage.webp)
+
 ***
 
 下次去日本真的好想去看雪啊
@@ -28,6 +30,16 @@ draft: false
 现在回想过来，在富士宫的旅行真的是我在日本印象最深刻的地方，甚至比Tokyo要印象深刻得多。。。
 
 虽然只是短短的周末，但真的感觉，体会到了那种，真的日本生活的感受，真的出生在这里的人的生活，而不是给游客的景观。。。
+
+![石鸟居后面的街道](/images/posts/fujinomiya-1.webp)
+![富士宫的街道](/images/posts/fujinomiya-2.webp)
+![从高处看富士宫市区](/images/posts/fujinomiya-3.webp)
+![红灯和电线杆](/images/posts/fujinomiya-4.webp)
+![MaxValu 超市](/images/posts/fujinomiya-5.webp)
+![BOOK-OFF 旧书店](/images/posts/fujinomiya-6.webp)
+![静冈县道 180 号的路牌](/images/posts/fujinomiya-7.webp)
+![浅间大社的朱红色楼阁](/images/posts/fujinomiya-8.webp)
+![写着“让河川保持干净”的河童告示牌](/images/posts/fujinomiya-9.webp)
 
 好幸福的回忆，好想有机会再去一次日本呀。。。
 

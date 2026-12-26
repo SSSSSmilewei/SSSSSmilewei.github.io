@@ -5,10 +5,13 @@ export type Post = CollectionEntry<'posts'>;
 export const getPosts = async () =>
   (await getCollection('posts', (p) => !p.data.draft)).sort((a, b) => +b.data.date - +a.data.date);
 
-/** 归档分两类。第二类的名字要改就改这里，后台的在 public/admin/config.yml */
-export const NOTES = '猫爪印';
-export const getArticles = async () => (await getPosts()).filter((p) => p.data.kind === 'post');
-export const getNotes = async () => (await getPosts()).filter((p) => p.data.kind === 'note');
+/** 归档的三类。名字要改就改这里，后台的在 public/admin/config.yml */
+export const KINDS = [
+  { kind: 'post', name: '文章', url: '/posts/', about: '' },
+  { kind: 'note', name: '猫爪印', url: '/notes/', about: '从推文、聊天记录、空间说说里整理出来的，篇末有原文链接。' },
+  { kind: 'pick', name: '安利墙', url: '/picks/', about: '喜欢的东西都贴在这里，目前是歌，之后会继续加。' },
+] as const;
+export const byKind = async (kind: string) => (await getPosts()).filter((p) => p.data.kind === kind);
 
 export const getTags = async () => {
   const count = new Map<string, number>();

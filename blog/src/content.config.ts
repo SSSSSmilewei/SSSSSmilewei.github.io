@@ -16,7 +16,7 @@ const posts = defineCollection({
     author: optional,
     summary: optional,
     tags,
-    kind: z.string().nullish().transform((v) => (v === 'note' ? 'note' : 'post')), // 归档分两类：文章、猫爪印
+    kind: z.string().nullish().transform((v) => (v === 'note' || v === 'pick' ? v : 'post')), // 归档分三类：文章 post、猫爪印 note、安利墙 pick
     cover: optional,
     draft: z.boolean().default(false),
   }),

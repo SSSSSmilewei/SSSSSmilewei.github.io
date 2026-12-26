@@ -29,7 +29,7 @@ collections:
     fields:
       - { name: title, label: 标题, widget: string }
       - { name: date, label: 日期, widget: datetime, input_timezone: Asia/Shanghai, default: '{{now}}' }
-      - { name: kind, label: 放在归档的哪一类, widget: select, default: post, required: false, options: [{ label: 文章, value: post }, { label: 猫爪印, value: note }] }
+      - { name: kind, label: 放在归档的哪一类, widget: select, default: post, required: false, options: [{ label: 文章, value: post }, { label: 猫爪印, value: note }, { label: 安利墙, value: pick }] }
       - { name: summary, label: 摘要, widget: text, required: false }
       - { name: tags, label: 标签, widget: list, required: false }
       - { name: cover, label: 封面, widget: image, required: false }

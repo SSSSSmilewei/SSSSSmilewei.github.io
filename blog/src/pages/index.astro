@@ -2,23 +2,24 @@
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import PostCard from '../components/PostCard.astro';
-import { NOTES, formatDate, getArticles, getNotes, getTags, tagUrl } from '../lib';
-const posts = await getArticles();
+import { KINDS, byKind, formatDate, getPosts, getTags, tagUrl } from '../lib';
+// 猫爪印在旁边单独放，不混进「最近写的」
+const posts = (await getPosts()).filter((p) => p.data.kind !== 'note');
 const tags = await getTags();
-const note = (await getNotes())[0];
+const note = (await byKind('note'))[0];
 ---
 <Base home>
   <Hero />
   <div class="wrap home">
     <section>
-      <div class="section-head"><h2>最近写的</h2><a class="px" href="/posts/">全部 {posts.length} 篇</a></div>
+      <div class="section-head"><h2>最近写的</h2><a class="px" href="/posts/">看归档</a></div>
       <div class="cards">{posts.slice(0, 6).map((post, i) => <PostCard post={post} lead={i === 0} />)}</div>
     </section>
     <aside>
       <div class="section-head"><h2>标签</h2></div>
       <ul class="tags">{tags.map(([t, n]) => <li><a class="btn box" href={tagUrl(t)}><span>{t}</span><span class="sub">{n}</span></a></li>)}</ul>
       {note && <>
-        <div class="section-head"><h2>{NOTES}</h2><a class="px" href="/notes/">更多</a></div>
+        <div class="section-head"><h2>{KINDS[1].name}</h2><a class="px" href="/notes/">更多</a></div>
         <a class="box note" href={`/posts/${note.id}/`}><b>{note.data.title}</b><span>{note.data.summary}</span><time class="px sub">{formatDate(note.data.date)}</time></a>
       </>}
     </aside>
