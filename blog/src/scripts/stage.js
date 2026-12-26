@@ -78,7 +78,7 @@ export function startStage(canvas, { start, change, place, frame, shock, calm = 
     stillOf: (key) => kept.get(`${key}|${env.phase}`),
     /** 整个画面乘上一层颜色：傍晚和夜里用 */
     shade(c) { ctx.globalCompositeOperation = 'multiply'; rect(c, 0, TOP, env.W, H - TOP); ctx.globalCompositeOperation = 'source-over'; },
-    text(s, x, y, c) { ctx.font = "12px 'Zpix', monospace"; ctx.textBaseline = 'top'; ctx.fillStyle = c; ctx.fillText(s, Math.round(x), Math.round(y)); },
+    text(s, x, y, c) { ctx.font = "12px 'Blog Pixel', monospace"; ctx.textBaseline = 'top'; ctx.fillStyle = c; ctx.fillText(s, Math.round(x), Math.round(y)); },
     /** 一层层的天空，交界处打散 */
     bands(colors, y0, y1) {
       const h = (y1 - y0) / colors.length;
@@ -179,7 +179,7 @@ export function startStage(canvas, { start, change, place, frame, shock, calm = 
   new MutationObserver(() => { setPhase(); kept.clear(); render(); change(name, scene.tone(), env, scale); loop(); }).observe(document.documentElement, { attributeFilter: ['data-theme'] });
   document.addEventListener('visibilitychange', loop);
   // 站牌上的字体下好再画一次
-  document.fonts.load("12px 'Zpix'", '縫阪繧').then(() => { if (name === 'station') { kept.clear(); render(); } });
+  document.fonts.load("12px 'Blog Pixel'", '縫阪繧').then(() => { if (name === 'station') { kept.clear(); render(); } });
 
   const at = (e) => { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) / scale, y: (e.clientY - r.top) / scale + TOP }; };
   let press = null;

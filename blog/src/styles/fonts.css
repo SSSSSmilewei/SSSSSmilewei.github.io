@@ -1,7 +1,0 @@
-/* 正文：霞鹜文楷（SIL OFL 1.1），按用到的字分片下载 */
-@import 'lxgw-wenkai-webfont/lxgwwenkai-regular.css';
-@import 'lxgw-wenkai-webfont/lxgwwenkai-bold.css';
-@import 'lxgw-wenkai-webfont/lxgwwenkaimono-regular.css';
-/* 非正文：Zpix 最像素（https://github.com/SolidZORO/zpix-pixel-font）。个人项目免费，商用要买授权。
-   授权不允许修改、转换或拆分字体，所以整个文件原样使用，不要切片。 */
-@font-face { font-family: 'Zpix'; font-display: swap; src: url(/fonts/zpix.woff2) format('woff2'); }

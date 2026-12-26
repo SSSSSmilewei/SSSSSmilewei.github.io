@@ -3,11 +3,12 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "predev": "node scripts/copy-cms.mjs",
+    "predev": "node scripts/copy-cms.mjs && node scripts/build-fonts.mjs",
     "dev": "astro dev",
-    "prebuild": "node scripts/copy-cms.mjs",
+    "prebuild": "node scripts/copy-cms.mjs && node scripts/build-fonts.mjs",
     "build": "astro build",
     "preview": "astro preview",
+    "test": "node --test worker/index.test.js",
     "deploy": "npm run build && npx wrangler deploy"
   },
   "dependencies": {
@@ -15,12 +16,18 @@
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.8",
     "@fontsource-variable/material-symbols-outlined": "^5.3.13",
+    "@fontsource/fusion-pixel-12px-proportional-sc": "^6.0.0",
+    "@fontsource/noto-serif-jp": "^6.0.0",
+    "@fontsource/noto-serif-sc": "^6.0.0",
+    "@fontsource/noto-serif-tc": "^6.0.0",
+    "@fontsource/source-serif-4": "^6.0.0",
     "@sveltia/cms": "^5.20.0",
     "astro": "^7.5.3",
-    "lxgw-wenkai-webfont": "^1.7.0",
+    "fontkit": "^3.1.1",
     "opencc-js": "^1.4.2",
     "remark-cjk-friendly": "^2.3.5",
-    "remark-cjk-friendly-gfm-strikethrough": "^2.3.4"
+    "remark-cjk-friendly-gfm-strikethrough": "^2.3.4",
+    "subset-font": "^2.10.0"
   },
   "engines": {
     "node": ">=22"

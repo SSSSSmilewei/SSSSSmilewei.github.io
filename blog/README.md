@@ -18,6 +18,7 @@
 ```sh
 npm install
 npm run dev
+npm test       # 评论后端的测试
 ```
 
 ## 部署（Cloudflare Workers Builds）
@@ -37,8 +38,9 @@ npm run dev
 | 按钮等界面文字（中、英、世界语） | `src/i18n.ts` |
 | 友链 | 后台里改，或 `src/data/*.json` |
 | 颜色、字号 | `src/styles/global.css` 开头 |
+| 玻璃（页头、按钮、目录） | `src/styles/glass.css` |
+| 字体 | `scripts/build-fonts.mjs` |
 | 像素画 | `src/scripts/sprites.js`，改完跑 `node scripts/build-sprites.mjs` |
-| 照片墙 | 后台里改，或 `src/data/photos.json` |
 | 头像 | `public/images/avatar-pixel.png` |
 | 首页横幅（背景、人和猫）和小剧场 `/play/`（有角色和字） | `src/scripts/scenes/`，一个场景一个文件；她说的话在 `src/components/Theatre.astro` |
 | 底栏的海 | `src/scripts/sea.js` |
@@ -66,5 +68,7 @@ npm run dev
 
 ## 许可
 
-- 界面字体 [Zpix 最像素](https://github.com/SolidZORO/zpix-pixel-font)：个人项目免费，商用要买授权。不允许修改或拆分，所以整个文件原样使用。
-- 正文字体 [霞鹜文楷](https://github.com/lxgw/LxgwWenKai)：SIL OFL 1.1。
+- 界面字体 [缝合像素 Fusion Pixel](https://github.com/TakWolf/fusion-pixel-font)（12px）：SIL OFL 1.1。
+- 正文字体 [思源宋体 Noto Serif CJK](https://github.com/notofonts/noto-cjk)，世界语的几个字母来自 Source Serif：SIL OFL 1.1。
+
+两种字体都由 `scripts/build-fonts.mjs` 在构建前裁到只剩网站用得到的字，每次发布自动重做，不用管。
