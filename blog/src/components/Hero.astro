@@ -37,6 +37,7 @@ const small = { zh: ['你好，我是围笑！', '谢谢你来到这里。'], en
   .title :global(.hi:last-child > span > .word:nth-child(4)) { top: -3px; }
   @media (min-width: 721px) { :global(.top:has(+ main .hero)) { margin-bottom: -102px; } }
   @media (min-width: 1001px) { :global(.top:has(+ main .hero)) { margin-bottom: -174px; } .title { top: 177px; } }
+  @media (min-width: 1001px) and (max-width: 1399px) { :global(.top:has(+ main .hero)) { margin-bottom: -138px; } .title { top: 144px; } }
   /* 1.33 倍缩放的屏幕：换成刚好落在整数像素上的字号 */
   @media (min-width: 1300px) and (min-resolution: 1.3dppx) and (max-resolution: 1.4dppx) { .title { --s: 27px; --l: 54px; } }
   /* 横幅只有 3 倍高的时候，字跟着小一号 */

@@ -12,7 +12,7 @@ const now = { zh: '简', en: 'En', eo: 'Eo' }[lang as 'zh'], label = UI[lang as 
 ---
 <div class="lang" data-keep>
   <button class="btn box" type="button" id="lang" aria-expanded="false" aria-controls="shop" aria-label={label} title={label}><canvas width="13" height="13"></canvas></button>
-  <div class="shop box" id="shop">
+  <div class="shop pane" id="shop">
     <canvas class="globe" width="57" height="60" aria-hidden="true"></canvas>
     <ul>{goods.map((g, i) => <li style={`--i:${i}`}><a href={g.href} hreflang={g.hl} lang={g.hl} data-trad={g.trad} data-lat={g.at?.[0]} data-lon={g.at?.[1]} aria-current={g.sign === now ? 'true' : undefined}><b>{g.sign}</b><span>{g.name}</span></a></li>)}</ul>
   </div>

@@ -12,7 +12,7 @@ const note = (await getNotes())[0];
   <div class="wrap home">
     <section>
       <div class="section-head"><h2>最近写的</h2><a class="px" href="/posts/">全部 {posts.length} 篇</a></div>
-      <div class="cards">{posts.slice(0, 6).map((post) => <PostCard post={post} />)}</div>
+      <div class="cards">{posts.slice(0, 6).map((post, i) => <PostCard post={post} lead={i === 0} />)}</div>
     </section>
     <aside>
       <div class="section-head"><h2>标签</h2></div>

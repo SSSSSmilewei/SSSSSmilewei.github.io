@@ -1,10 +1,10 @@
 ---
 import { formatDate, countWords, readMinutes, tagUrl, type Post } from '../lib';
-interface Props { post: Post }
-const { post } = Astro.props;
+interface Props { post: Post; lead?: boolean }
+const { post, lead } = Astro.props;
 const { title, date, summary, tags, cover } = post.data;
 ---
-<article class:list={['card box', { 'has-cover': cover }]}>
+<article class:list={['card box', { 'has-cover': cover, lead }]}>
   <div class="bar"><b><time datetime={date.toISOString()}>{formatDate(date)}</time></b><span>约 {readMinutes(countWords(post.body))} 分钟</span></div>
   <div>
     <h2><a href={`/posts/${post.id}/`}>{title}</a></h2>

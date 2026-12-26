@@ -29,12 +29,12 @@ const words = countWords(post.body);
         <Content />
       </div>
       <nav class="pager" aria-label="上一篇和下一篇">
-        {older && <a class="ghost" href={`/posts/${older.id}/`}><span class="px sub">← 上一篇</span><br />{older.data.title}</a>}
-        {newer && <a class="ghost next" href={`/posts/${newer.id}/`}><span class="px sub">下一篇 →</span><br />{newer.data.title}</a>}
+        {older && <a class="pane" href={`/posts/${older.id}/`}><span class="px sub">← 上一篇</span><br />{older.data.title}</a>}
+        {newer && <a class="pane next" href={`/posts/${newer.id}/`}><span class="px sub">下一篇 →</span><br />{newer.data.title}</a>}
       </nav>
       <Comments slug={post.id} />
     </article>
-    {toc.length > 1 && <nav class="toc box" aria-label="目录"><div class="bar"><b>目录</b></div><ol>{toc.map((h) => <li class={`d${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol></nav>}
+    {toc.length > 1 && <nav class="toc pane" aria-label="目录"><div class="bar"><b>目录</b></div><ol>{toc.map((h) => <li class={`d${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol></nav>}
   </div>
   <dialog id="zoom" class="box" aria-label="查看大图"><img alt="" /></dialog>
 </Base>

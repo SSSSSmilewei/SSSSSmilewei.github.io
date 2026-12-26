@@ -6,13 +6,13 @@ const { slug } = Astro.props;
   <div class="section-head"><h2>评论 <span id="talk-count"></span></h2><button class="chip" type="button" id="logout" hidden>退出登录</button></div>
   <div class="ghost login" id="login-box">
     <p>登录 GitHub 后就能评论和划线。只会读取你的公开名字和头像。</p>
-    <a class="btn box" href={`/api/login?to=/posts/${slug}/`}>用 GitHub 登录</a>
+    <a class="btn box main" href={`/api/login?to=/posts/${slug}/`}>用 GitHub 登录</a>
   </div>
   <form class="box" id="talk-form" hidden>
     <div class="bar"><b id="talk-me"></b><button type="button" id="talk-cancel" hidden>取消</button></div>
     <blockquote id="talk-quote" hidden></blockquote>
     <textarea id="talk-text" maxlength="2000" rows="4" required aria-label="评论内容" placeholder="说点什么"></textarea>
-    <div class="send"><span class="sub px" id="talk-error" role="alert"></span><button class="btn box">发出去</button></div>
+    <div class="send"><span class="sub px" id="talk-error" role="alert"></span><button class="btn box main">发出去</button></div>
   </form>
   <ol id="talk-list"></ol>
 </section>
@@ -24,7 +24,7 @@ const { slug } = Astro.props;
   .talks .login:hover { background: color-mix(in srgb, var(--paper) 40%, transparent); border-style: dashed; box-shadow: none; }
   .talks p { margin: 0; }
   .talks [hidden], .pen[hidden] { display: none !important; }
-  .talks .bar button { border: 0; padding: 0; background: none; color: inherit; font: inherit; padding: 0 6px; background: color-mix(in srgb, var(--paper) 22%, transparent); }
+  .talks .bar button { border: 0; padding: 0; background: none; color: inherit; font: inherit; padding: 0 6px; background: color-mix(in srgb, var(--shadow) 26%, transparent); }
   .talks .bar button:hover { background: var(--paper); color: var(--line); }
   .talks textarea { display: block; width: calc(100% - 36px); margin: 18px; padding: 12px; border: 2px solid var(--line); border-radius: 0; background: var(--well); color: var(--ink); font: 18px / 1.7 var(--serif); resize: vertical; }
   .talks .send { display: flex; justify-content: flex-end; align-items: center; gap: 15px; margin: 0 21px 21px 18px; }

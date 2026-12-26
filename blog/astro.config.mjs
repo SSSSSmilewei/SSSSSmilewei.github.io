@@ -14,7 +14,7 @@ export default defineConfig({
   markdown: {
     // 默认解析器不认「**重点：**后面」这种紧挨中文的加粗
     processor: unified({ smartypants: false, remarkPlugins: [cjk, cjkStrike] }),
-    shikiConfig: { themes: { light: 'github-light', dark: 'github-dark' }, defaultColor: false },
+    shikiConfig: { themes: { light: 'github-light', dark: 'github-dark-default' }, defaultColor: false },
   },
   // 旧博客的地址都还能打开
   redirects: {

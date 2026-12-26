@@ -40,3 +40,32 @@ html.away .top > .glass { visibility: visible; transform: none; transition: tran
 @media (forced-colors: active) { .glass { display: none; } }
 @media (max-width: 1250px) { .glass { left: -9px; right: -9px; width: auto; margin: 0; } }
 @media (max-width: 720px) { .glass { top: 0; height: 60px; transform: translateY(-90px); } .glass > .cast { right: 0 !important; } }
+
+/* ---- 小块的玻璃：导航、标签、换场按钮（.btn.box）和目录、语言菜单这类面板（.pane） ----
+   和页头那块是同一种玻璃：缺角、左上亮边、透出背后的颜色，只是不折射，便宜很多。 */
+:root { --pane: color-mix(in srgb, var(--paper) 70%, transparent); --glint: #fff; }
+:root[data-theme='night'] { --glint: #5f8fc4; }
+.btn.box:not(.main) { position: relative; isolation: isolate; background: none; border-color: transparent; box-shadow: none; }
+/* 画在按钮后面，按钮自己不裁，键盘选中时的虚线框才看得见 */
+.btn.box:not(.main)::before, .btn.box:not(.main)::after { content: ''; position: absolute; z-index: -1; inset: -3px; pointer-events: none; }
+.btn.box:not(.main)::before {
+  background:
+    linear-gradient(var(--glint), var(--glint)) 6px 3px / calc(100% - 12px) 3px no-repeat,
+    linear-gradient(var(--glint), var(--glint)) 3px 6px / 3px calc(100% - 12px) no-repeat,
+    var(--pane);
+  clip-path: polygon(0 3px, 3px 3px, 3px 0, calc(100% - 3px) 0, calc(100% - 3px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 3px), 0 calc(100% - 3px));
+}
+.btn.box:not(.main)::after { background: var(--line);
+  clip-path: polygon(evenodd, 0 3px, 3px 3px, 3px 0, calc(100% - 3px) 0, calc(100% - 3px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 3px), 0 calc(100% - 3px), 0 3px,
+    3px 3px, 3px calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 3px, 3px 3px); }
+.btn.box.btn:not(.main):is(:hover, [aria-current='page'], [aria-expanded='true'], [aria-pressed='true']) { --pane: var(--pink-bg); }
+.pane { border: 3px solid var(--line); background: var(--pane); box-shadow: inset 3px 3px 0 var(--glint); }
+a.pane:hover { --pane: var(--pink-bg); }
+/* 只有压在画面上的才需要把背后糊开；其他的后面是纯色，糊了也看不出来，白费力气 */
+.top .btn.box:not(.main)::before, .shop.pane, .bubble.pane { -webkit-backdrop-filter: blur(3px) saturate(1.4); backdrop-filter: blur(3px) saturate(1.4); }
+.top .btn.box { --pane: color-mix(in srgb, var(--paper) 78%, transparent); }
+.shop.pane, .bubble.pane { --pane: color-mix(in srgb, var(--paper) 86%, transparent); }
+.glass-lite { --pane: color-mix(in srgb, var(--paper) 88%, transparent); }
+.glass-lite .top .btn.box::before, .glass-lite .pane { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+@media (prefers-reduced-transparency: reduce) { :root { --pane: var(--paper); } .pane.pane { --pane: var(--paper); } }
+@media (forced-colors: active) { .btn.box:not(.main) { border-color: ButtonText; } .btn.box:not(.main)::before, .btn.box:not(.main)::after { display: none; } }
