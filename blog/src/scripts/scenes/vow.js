@@ -74,19 +74,19 @@ export default function vow(env) {
     }
   }
   function bride(x, y, t, o) {
-    train(x - 1, y - 32);
+    train(x - 2, y - 32);
     actor(env.ctx, 'yaya', 'give', t, x, y, { ...o, flip: true, wear: 'bride' });
-    env.paint('bouquet', x + 3, y - 16);
+    env.paint('bouquet', x + 2, y - 18);
     // 头纱：半透明，头发还看得见
-    const c = LOOK[env.phase].cloth[3], ink = '#8ea6ca', top = y - 34;
-    for (let j = 0; j < 27; j++) { const w = j < 6 ? Math.sqrt(1 - ((6 - j) / 7) ** 2) * 11.5 : 11.5 + (j - 6) * 0.15, r = j < 3 ? w : j < 6 ? 6 - j : -6 - Math.min(4, (j - 6) * 0.5); for (let i = -Math.round(w); i < r; i++) if (j < 2 || (i + j) % 2 === 0 || i < -w + 2) rect(i <= -Math.round(w) ? ink : c, x + i - 0.5, top + j); }
-    for (let i = -8; i <= 8; i += 2) { rect('#ffffff', x + i, top + 2, 2, 2); rect('#ffb9c6', x + i, top + 2); }
+    const c = LOOK[env.phase].cloth[3], ink = '#8ea6ca', top = y - 31;
+    for (let j = 0; j < 24; j++) { const w = j < 5 ? Math.sqrt(1 - ((5 - j) / 6) ** 2) * 8 : 8 + (j - 5) * 0.2, r = j < 2 ? w : j < 5 ? 4 - j : -4 - Math.min(3, (j - 5) * 0.5); for (let i = -Math.round(w); i < r; i++) if (j < 2 || (i + j) % 2 === 0 || i < -w + 2) rect(i <= -Math.round(w) ? ink : c, x + i - 0.5, top + j); }
+    for (let i = -5; i <= 5; i += 2) { rect('#ffffff', x + i, top + 2, 2, 2); rect('#ffb9c6', x + i, top + 2); }
   }
   const float = () => { const n = small() ? 5 : 11; return Array.from({ length: n }, (_, i) => ({ x: env.W * (0.03 + hash(i + 2) * (small() ? 0.24 : 0.62)), y: 46 + hash(i + 21) * 44 + Math.sin(env.tick / 34 + i * 2) * 3 })); };
 
   return {
     tone: () => 'dark',
-    cast() { const { W } = env, x = px(), sm = small(), lo = sm ? 40 : W * 0.58, hi = W - 14; return [{ who: 'yaya', x, y: 93, stay: true, home: x, flip: true, skin: bride }, { who: 'girl', x: x + 27, y: 92, stay: true, pose: 'hold', home: x + 27 }, { who: 'xian', x: sm ? W - 18 : W * 0.92, y: 92, lo: x + 44, hi }, { who: 'wang', x: sm ? 26 : W * 0.86, y: 94, lo: sm ? 20 : lo, hi }]; },
+    cast() { const { W } = env, x = px(), sm = small(), lo = sm ? 40 : W * 0.58, hi = W - 14; return [{ who: 'yaya', x, y: 93, stay: true, home: x, flip: true, skin: bride }, { who: 'girl', x: x + 22, y: 92, stay: true, pose: 'hold', home: x + 22 }, { who: 'xian', x: sm ? W - 18 : W * 0.92, y: 92, lo: x + 44, hi }, { who: 'wang', x: sm ? 26 : W * 0.86, y: 94, lo: sm ? 20 : lo, hi }]; },
     step() {
       gust *= 0.95;
       for (const s of [...chips, ...beads]) { s.x += s.vx; s.y += s.vy; s.vx *= 0.96; s.vy = s.vy * 0.96 - 0.01; s.t++; }

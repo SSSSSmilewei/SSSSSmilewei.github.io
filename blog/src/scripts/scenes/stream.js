@@ -39,7 +39,7 @@ export default function stream(env) {
     tone: () => 'dark',
     wet: (x) => (x > bank() + 10 && x < env.W * 0.84 ? 82 : 0),
     splash: (x, y) => { rings.push({ x, y, t: 0 }, { x, y, t: -5 }); env.puff(x, y, ['#e9f3ee', '#ffffff', '#a9c0b4'], 16, { v: 2.2, g: 0.2, life: 16 }); },
-    front() { const a = env.folk.get('girl'); if (!env.folk.busy('girl')) { const [x, y, , flip] = place(at, env.a); env.paint('bouquet', x + (flip ? 2 : -13), y - 16); } else env.paint('bouquet', a.x - 5, a.y - 45); },
+    front() { const a = env.folk.get('girl'); if (!env.folk.busy('girl')) { const [x, y, , flip] = place(at, env.a); env.paint('bouquet', x + (flip ? 1 : -12), y - 18); } else env.paint('bouquet', a.x - 5, a.y - 41); },
     cast() {
       const { W } = env, small = W < 220, b = bank(), rock = small ? W - 14 : W * 0.95;
       return [{ who: 'girl', x: b, y: 80, wear: 'jacket', guide: (a) => place(at, a) }, { who: 'yaya', x: b, y: 80, wear: 'barefoot', guide: (a) => place(at - 1, a) }, { who: 'xian', x: rock, y: 79, lo: rock - 12, hi: Math.min(W - 10, rock + 10), home: rock }, { who: 'wang', x: b - 26, y: 80, lo: Math.max(8, b - 50), hi: b - 8 }, { who: 'shoes', x: b - 40, y: 86, lo: 4, hi: b - 6 }];

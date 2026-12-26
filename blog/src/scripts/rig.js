@@ -3,7 +3,8 @@
 import { drawHead } from './heads.js';
 import { PAL, SPRITES, box, mix, refine, sheet } from './sprites.js';
 
-const SKIN = '#fff8ef';
+const SKIN = '#fff1e4';
+const LEG = 17; // 站着时胸口离地几格：头 13 格、上身 10 格、腿露出 7 格
 const W = 60, H = 68, OX = 30, OY = 54;
 const CLOTHES = {
   // 照着原图：圍笑是深色短袖水手服、白领子红线、红领结；婭婭是白色长袖、蓝线、蓝领结。short：短袖，露着胳膊
@@ -54,15 +55,15 @@ export const STRIDE = { walk: { human: 2.8, xian: 3.5, wang: 2.5 }, run: { human
  * c 领子 t 领子上的线 r R 领巾 h H 上衣 l 袖子 a 小臂 u 袖口 s 皮肤 m 分界线 k K 裙子
  */
 const UPPER = {
-  F: ['...ccssscc...', '...ctcctcc...', '...hcrrrch...', '...hhrhrhh...', '...hhhhhhh...', '...kkkkkkk...', '..kkKkkkKkk..', '..kkKkkkKkk..', '.kkKkkKkkKkk.', '.kkKkkKkkKkk.'],
-  B: ['...ccccccc...', '...ctttttc...', '...ccccccc...', '...hhhhhhh...', '...hhhhhhh...', '...kkkkkkk...', '..kkKkkkKkk..', '..kkKkkkKkk..', '.kkKkkKkkKkk.', '.kkKkkKkkKkk.'],
-  S: ['....cssccc...', '....ccctcc...', '...hrrccch...', '...hrhhhhh...', '...hhhhhhH...', '...kkkkkkk...', '..kKkkKkkkk..', '..kKkkKkkkk..', '.kKkkKkkKkkk.', '.kKkkKkkKkkk.'],
-  sit: ['....cssccc...', '....ccctcc...', '...hrrccch...', '...hrhhhhh...', '...hhhhhhH...', '..kkkkkkkk...', '.kKkkKkkkkk..', '.kKkkKkkkkkk.'],
+  F: ['...cccsccc...', '...cccsccc...', '...ccrrrcc...', '...hhrrrhh...', '...hhhrhhh...', '...kkkkkkk...', '..kkKkkkKkk..', '..kkKkkkKkk..', '..kkKkkkKkk..', '.kkkKkkkKkkk.'],
+  B: ['...ccccccc...', '...ccccccc...', '...ccccccc...', '...ttttttt...', '...hhhhhhh...', '...kkkkkkk...', '..kkKkkkKkk..', '..kkKkkkKkk..', '..kkKkkkKkk..', '.kkkKkkkKkkk.'],
+  S: ['....csccc....', '....ccccc....', '....rrccc....', '...rrrhcc....', '....hhhhh....', '....kkkkk....', '...kkKkkKk...', '...kkKkkKk...', '...kkKkkKk...', '..kkkKkkKkk..'],
+  sit: ['....csccc....', '....ccccc....', '....rrccc....', '...rrrhcc....', '....hhhhh....', '...kkkkkk....', '..kkKkkKkk...', '..kkKkkKkkk..'],
 };
 // 左边的胳膊，从胸口第二行画起，右边照镜子；第一格在 x = -6
 const ARM = {
-  rest: ['..ll', '.lll', '.llm', 'laam', 'uuum', 'ssm.', 'ss..'],
-  clasp: ['..ll..', '.lll..', '.laa..', '.maam.', '..uuss', '...mss'],
+  rest: ['..l.', '.ll.', '.ll.', '.aam', '.uum', '.ssm'],
+  clasp: ['..l...', '.ll...', '.ll...', '.aaa..', '..uuss'],
 };
 /**
  * 姿势：k 是 0–1 的进度，原点在脚底。feet 先近后远（正面是先左后右）；reach 是侧面时手在身前多远；
@@ -93,24 +94,24 @@ const FRAMES = { stand: 6, walk: 12, run: 8, wave: 8, cheer: 8, jump: 1, leap: 1
 
 function person(who, pose, k, face, wear) {
   const d = new Doll(), p = POSE[pose](k), c = { ...CLOTHES[who], ...CLOTHES[wear] }, S = p.view === 'S', B = p.view === 'B', look = face || p.face || '';
-  const base = p.sit ? -7 : -14, up = (p.down ?? 0) + (p.breath ?? 0), chest = base + up, bx = p.lean ?? 0;
-  const dim = (v, far) => (far ? mix(hex(v), '#6a5070', 0.18) : hex(v)), head = (layer) => drawHead(d, who, p.view, bx, chest - 19 + (p.nod ?? 0), look, p.hair ?? 0, layer);
+  const base = p.sit ? -7 : -LEG, up = (p.down ?? 0) + (p.breath ?? 0), chest = base + up, bx = p.lean ?? 0;
+  const dim = (v, far) => (far ? mix(hex(v), '#6a5070', 0.18) : hex(v)), head = (layer) => drawHead(d, who, p.view, bx, chest - 12 + (p.nod ?? 0), look, p.hair ?? 0, layer);
   const pal = { c: c.collar, t: c.trim, r: c.scarf, R: c.scarf2, h: c.shirt, H: c.shirt2, l: c.sleeve, a: c.short ? SKIN : c.sleeve, u: c.short ? SKIN : c.cuff, s: SKIN, m: mix(hex(c.skirt2), '#8a6a78', 0.55), k: c.skirt, K: c.skirt2 };
   d.rim = (v) => mix(v, '#4a2c3c', 0.62); // 线条软一点，不用黑边
   const cells = (rows, x, y, flip) => rows.flatMap((r, j) => [...r].flatMap((q, i) => (q === '.' ? [] : [[flip ? -x - i : x + i, y + j, pal[q]]])));
 
   // 腿短短的，两只脚并着
   const leg = (i, far) => {
-    const [fx, fy, tilt] = p.feet[i], x0 = S ? (i ? 1 : -1) : fx, y0 = -5 + Math.min(0, p.down ?? 0), out = [], n = Math.max(1, fy - 1 - y0);
-    for (let j = 0; j <= n; j++) for (const w of [-0.5, 0.5]) out.push([x0 + (fx - x0) * (j / n) + w + (S ? 0 : i ? -0.5 : 0.5), y0 + j, dim(j < 3 ? SKIN : c.sock, far)]);
+    const [fx, fy, tilt] = p.feet[i], x0 = S ? (i ? 1 : -1) : fx, y0 = 9 - LEG + Math.min(0, p.down ?? 0), out = [], n = Math.max(1, fy - 1 - y0);
+    for (let j = 0; j <= n; j++) for (const w of [-0.5, 0.5]) out.push([x0 + (fx - x0) * (j / n) + w + (S ? 0 : i ? -0.5 : 0.5), y0 + j, dim(j < 4 ? SKIN : c.sock, far)]);
     const at = S ? fx : fx + (i ? -0.5 : 0.5), shoe = tilt ? [[-0.5, 0], [-0.5, -1], [0.5, -1], [1.5, -1], [1.5, -2]] : S ? [[-1.5, 0], [-0.5, 0], [0.5, 0], [-0.5, -1], [0.5, -1]] : [[-0.5, 0], [0.5, 0], [i ? 1.5 : -1.5, 0], [-0.5, -1], [0.5, -1]];
     return [...out, ...shoe.map(([x, y]) => [at + x, fy + y, dim(c.shoe, far)])];
   };
   // 侧面的胳膊：短短一截，手刚好到裙边
   const sleeve = (i) => { if (p.reach?.[i] == null) return; const r = p.reach[i], y = chest + 2, end = [bx + 0.5 + r, chest + 6 - Math.abs(r) * 0.35], tone = c.short ? [[0.4, c.sleeve], [1, SKIN]] : [[0.55, c.sleeve], [0.72, c.cuff], [1, SKIN]]; d.limb([[bx + 0.5, y], end], tone.map(([f, v]) => [f, dim(v, i)]), 2.5); };
-  const raise = () => p.up?.forEach((h, i) => { if (h) d.limb([[bx + (i ? 4 : -4), chest + 3], [bx + (i ? 7.5 : -7.5), chest + 1.5], [bx + h[0], chest + h[1]]], c.short ? [[0.4, c.sleeve], [1, SKIN]] : [[0.6, c.sleeve], [0.74, c.cuff], [1, SKIN]], 2.4); });
+  const raise = () => p.up?.forEach((h, i) => { if (h) d.limb([[bx + (i ? 4 : -4), chest + 3], [bx + (i ? 7.5 : -7.5), chest + 1.5], [bx + h[0], chest + h[1]]], c.short ? [[0.4, c.sleeve], [1, SKIN]] : [[0.6, c.sleeve], [0.74, c.cuff], [1, SKIN]], 2); });
   const upper = () => {
-    let rows = UPPER[p.sit ? 'sit' : p.view]; if (c.long) rows = [...rows.slice(0, 5), '...KKKKKKK...', '...kkkkKkk...', '..kkkkKkkkk..', '..kkKkkkkKk..', '.kkkkkKkkkkk.', '.kkKkkkkkKkk.', 'kkkkkkKkkkkkk', 'kkKkkkkkkKkkk', 'kkkkkkKkkkkkk'];
+    let rows = UPPER[p.sit ? 'sit' : p.view]; if (c.long) rows = [...rows.slice(0, 5), '...KKKKKKK...', '...kkkkKkk...', '..kkkkKkkkk..', '..kkKkkkkKk..', '.kkkkkKkkkkk.', '.kkKkkkkkKkk.', '.kkkkkKkkkkk.', '.kkKkkkkkKkk.', 'kkkkkkKkkkkkk', 'kkKkkkkkkKkkk', 'kkkkkkKkkkkkk', 'kkkkkkKkkkkkk'];
     const list = cells(rows, -6, chest).map(([x, y, v]) => [x + (y < chest + 5 ? bx : 0), y, v]);
     if (!S) for (const flip of [false, true]) if (!p.up?.[flip ? 1 : 0]) list.push(...cells(ARM[p.arm ?? 'rest'], -6, chest + 1, flip));
     if (p.arm === 'clasp') list.push([0, chest + 5, SKIN], [0, chest + 6, SKIN]);

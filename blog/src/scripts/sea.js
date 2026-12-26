@@ -66,7 +66,7 @@ function draw() {
   // 水面和船。先画人，再画船身，最后画浪，船就吃在水里
   const at = Math.round(W * (small ? 0.24 : 0.57) + Math.sin(tick / 130) * W * 0.06), y = Math.round(TOP - 2 + swell(at + 38));
   // 人和猫坐在船舱里：船沿以下的部分不画，脚就不会从船底漏出来
-  const rock = Math.sin(tick / 9) * 0.5; ctx.save(); ctx.beginPath(); ctx.rect(0, y - 80, W, 77); ctx.clip(); actor(ctx, 'xian', (tick / 300) % 1 < 0.3 ? 'groom' : 'sit', tick / 46, at + 6, y - 3 + rock); actor(ctx, 'yaya', (tick / 420) % 1 < 0.16 ? 'cheer' : 'floor', tick / ((tick / 420) % 1 < 0.16 ? 16 : 60), at + 58, y + ((tick / 420) % 1 < 0.16 ? 5 : 0) + rock); actor(ctx, 'girl', 'give', tick / 40, at + 29, y + 5 + rock, { face: tick % 58 < 2 ? 'blink' : '' }); ctx.restore();
+  const rock = Math.sin(tick / 9) * 0.5; ctx.save(); ctx.beginPath(); ctx.rect(0, y - 80, W, 77); ctx.clip(); actor(ctx, 'xian', (tick / 300) % 1 < 0.3 ? 'groom' : 'sit', tick / 46, at + 6, y - 3 + rock); actor(ctx, 'yaya', (tick / 420) % 1 < 0.16 ? 'cheer' : 'stand', tick / ((tick / 420) % 1 < 0.16 ? 16 : 60), at + 58, y + 6 + rock); actor(ctx, 'girl', 'give', tick / 40, at + 29, y + 6 + rock, { face: tick % 58 < 2 ? 'blink' : '' }); ctx.restore();
   for (let j = 0; j < 9; j++) { const cut = j * 1.3 + (j > 6 ? 3 : 0); rect(PAL.k, at - 4 + cut, y - 5 + j, 88 - cut * 2); rect(j < 2 ? '#c89062' : j % 3 ? '#a97548' : '#8c5d3a', at - 3 + cut, y - 5 + j, 86 - cut * 2); }
   // 旺旺坐在茶杯里，漂在后面
   const tx = at + (small ? -26 : 104), ty = Math.round(TOP - 3 + swell(tx + 6)); actor(ctx, 'wang', (tick / 260) % 1 < 0.35 ? 'nap' : 'sit', tick / 46, tx + 7, ty - 1);

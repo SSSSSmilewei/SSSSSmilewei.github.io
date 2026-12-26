@@ -4,7 +4,7 @@ import { paint, raster } from './sprites.js';
 import { pick, rand } from './util.js';
 
 const HUMAN = new Set(['girl', 'yaya']);
-const BOX = { girl: [13, 38], yaya: [15, 38], xian: [13, 18], wang: [10, 14] };
+const BOX = { girl: [10, 34], yaya: [12, 34], xian: [13, 18], wang: [10, 14] };
 const LOOP = { stand: 40, wave: 18, cheer: 16, held: 16, edge: 44, floor: 60, nap: 40, give: 40, hold: 40, hips: 40, look: 40, dance: 26, sit: 46, groom: 14, stretch: 30 };
 const HEART = ['#ff9ddb', '#e84a5f', '#ffd9f0'];
 
@@ -17,7 +17,7 @@ export function makeFolk(env, say) {
   const foot = (a, x = a.x) => (typeof a.spec.y === 'function' ? a.spec.y(x) : a.spec.y);
   const calm = (a, t = rand(40, 110)) => { a.mode = 'idle'; a.t = t; a.pose = a.spec.pose ?? (HUMAN.has(a.who) ? 'stand' : 'sit'); a.clock = 0; };
   const size = (a) => BOX[a.who] ?? [raster(a.who).width / 2, raster(a.who).height];
-  const others = (x, a) => all.some((b) => b !== a && !b.prop && Math.abs((b.mode === 'walk' ? b.to : b.x) - x) < (HUMAN.has(b.who) && HUMAN.has(a.who) ? 34 : 20));
+  const others = (x, a) => all.some((b) => b !== a && !b.prop && Math.abs((b.mode === 'walk' ? b.to : b.x) - x) < (HUMAN.has(b.who) && HUMAN.has(a.who) ? 27 : 20));
   const go = (a, x, run = false) => { a.to = Math.max(a.lo, Math.min(a.hi, x)); a.mode = 'walk'; a.pose = run ? 'run' : 'walk'; a.v = (run ? (HUMAN.has(a.who) ? 1.9 : 2.2) : HUMAN.has(a.who) ? 0.8 : a.who === 'wang' ? 0.9 : 1) * Math.sign(a.to - a.x || 1); a.flip = a.v > 0; };
   const act = (a, pose, t) => { a.mode = 'act'; a.pose = pose; a.t = t; a.clock = 0; };
 
@@ -26,9 +26,9 @@ export function makeFolk(env, say) {
     const mate = all.find((b) => b.who === { girl: 'yaya', yaya: 'girl', xian: 'wang', wang: 'xian' }[a.who]), dice = Math.random();
     if (a.spec.stay) return calm(a);
     if (dice < 0.52) { for (let i = 0; i < 6; i++) { const x = a.x + rand(24, 90) * (Math.random() < 0.5 ? -1 : 1); if (x > a.lo && x < a.hi && !others(x, a)) return go(a, x); } return calm(a); }
-    if (mate && mate.mode !== 'walk' && dice < 0.64 && Math.abs(mate.x - a.x) > 42) { const x = mate.x + (a.x < mate.x ? (HUMAN.has(a.who) ? -35 : -27) : HUMAN.has(a.who) ? 35 : 27); if (x > a.lo && x < a.hi && !others(x, a)) return go(a, x, a.who === 'wang'); }
+    if (mate && mate.mode !== 'walk' && dice < 0.64 && Math.abs(mate.x - a.x) > 42) { const x = mate.x + (a.x < mate.x ? (HUMAN.has(a.who) ? -28 : -27) : HUMAN.has(a.who) ? 28 : 27); if (x > a.lo && x < a.hi && !others(x, a)) return go(a, x, a.who === 'wang'); }
     if (HUMAN.has(a.who)) {
-      if (mate && Math.abs(mate.x - a.x) < 42 && Math.abs(mate.x - a.x) > 26 && mate.mode === 'idle' && dice < 0.8) { a.flip = mate.x > a.x; mate.flip = !a.flip; const p = pick(['wave', 'dance', 'cheer']); act(a, p, 60); if (!mate.spec.stay) act(mate, p, 60); env.puff((a.x + mate.x) / 2, foot(a) - 39, HEART, 6, { v: 0.8, g: -0.03 }); return; }
+      if (mate && Math.abs(mate.x - a.x) < 42 && Math.abs(mate.x - a.x) > 20 && mate.mode === 'idle' && dice < 0.8) { a.flip = mate.x > a.x; mate.flip = !a.flip; const p = pick(['wave', 'dance', 'cheer']); act(a, p, 60); if (!mate.spec.stay) act(mate, p, 60); env.puff((a.x + mate.x) / 2, foot(a) - 35, HEART, 6, { v: 0.8, g: -0.03 }); return; }
       return act(a, ...pick([['floor', 160], ['look', 70], ['hips', 70], ['dance', 78], ['wave', 54], ['nap', 200]]));
     }
     return act(a, ...pick([['nap', 220], ['groom', 84], ['stretch', 40], ['groom', 60]]));
@@ -77,7 +77,7 @@ export function makeFolk(env, say) {
       if (a.hop && a.mode === 'idle') pose = HUMAN.has(a.who) ? 'jump' : pose;
       const t = pose === 'walk' || pose === 'run' ? ((a.clock + alpha) * Math.abs(a.v)) / (4 * STRIDE[pose][HUMAN.has(a.who) ? 'human' : a.who]) : (tick + a.beat) / (LOOP[pose] ?? 40);
       if (a.spec.skin && a.mode !== 'held' && a.mode !== 'fall') a.spec.skin(x, y, t, o); else actor(ctx, a.who, pose, t, x, y, o);
-      if (pose === 'nap' && a.mode !== 'held') { const z = (tick / 26 + a.beat) % 1, zx = x + (flip ? 9 : -9) + z * 3, zy = y - size(a)[1] * 0.72 - z * 9; for (const [i, j] of [[0, 0], [1, 0], [2, 0], [1, 1], [0, 2], [1, 2], [2, 2]]) env.rect('#ffffff', zx + i, zy + j); }
+      if (pose === 'nap' && a.mode !== 'held') { const z = (tick / 26 + a.beat) % 1, zx = x + (flip ? 7 : -7) + z * 3, zy = y - size(a)[1] * 0.72 - z * 9; for (const [i, j] of [[0, 0], [1, 0], [2, 0], [1, 1], [0, 2], [1, 2], [2, 2]]) env.rect('#ffffff', zx + i, zy + j); }
     }
   }
   const find = (p) => [...all].sort((a, b) => a.y - b.y).findLast((a) => { const [w, h] = size(a); return p.x > a.x - w && p.x < a.x + w && p.y > a.y - h - 2 && p.y < a.y + 3; });

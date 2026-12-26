@@ -131,7 +131,7 @@ export function startStage(canvas, { start, change, place, frame, shock, calm = 
     scene.front?.();
     for (const c of crumbs) rect(c.c, c.x + c.vx * env.a, c.y + c.vy * env.a, c.size, c.size);
     const girl = folk.get('girl');
-    if (girl && place) { const x = Math.round((girl.px + (girl.x - girl.px) * env.a) * scale), y = Math.round((girl.py + (girl.y - girl.py) * env.a - (girl.pose === 'edge' || girl.pose === 'floor' ? 33 : 40) - TOP) * scale), key = `${x},${y}`; if (key !== spot) { spot = key; place(x, y); } }
+    if (girl && place) { const x = Math.round((girl.px + (girl.x - girl.px) * env.a) * scale), y = Math.round((girl.py + (girl.y - girl.py) * env.a - (girl.pose === 'edge' || girl.pose === 'floor' ? 25 : 35) - TOP) * scale), key = `${x},${y}`; if (key !== spot) { spot = key; place(x, y); } }
     frame?.(env, name);
     env.tick = ticks;
   }

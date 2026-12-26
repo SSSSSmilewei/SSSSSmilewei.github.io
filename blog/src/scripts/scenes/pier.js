@@ -103,7 +103,7 @@ export default function pier(env) {
     if (env.folk.busy('girl')) return;
     const { tick, phase } = env;
     const { girlX, girlY, bobX, bobY } = spots();
-    const hx = girlX + 1, hy = girlY + 18;
+    const hx = girlX + 3, hy = girlY + 21;
     const bite = rod.state === 'bite';
     const tipX = girlX - 13, tipY = girlY + (bite ? 4 : rod.state === 'up' ? -3 : 0);
     for (let i = 0; i <= 18; i++) rect(PAL.T, hx + (tipX - hx) * (i / 18), hy + (tipY - hy) * (i / 18));
